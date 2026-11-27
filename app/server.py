@@ -314,6 +314,8 @@ def calc():
                           fee_month=round(r["annual_fee"] / 12),
                           net=round(float(r["card_benefit"]) - r["annual_fee"] / 12)) for r in cur.fetchall()],
                     key=lambda x: -x["net"])
+                # 연회비가 혜택보다 큰 카드는 '지출이 적을 때' 추천에서 뺀다
+                no_min_cards = [x for x in no_min_cards if x["net"] > 0]
 
                 # 실적 조건을 채우려면 더 써야 하는 금액: 지금 못 채운 카드 중 가장 낮은 기준
                 cur.execute("SELECT MIN(min_spending) AS m FROM cards WHERE is_active AND min_spending > %s", (total,))
@@ -390,11 +392,18 @@ def detail():
                     WHERE b.card_id = %(card_id)s
                     ORDER BY spend DESC""", dict(total=total, user_id=user_id, card_id=card_id))
                 met_min = total >= row["min_spending"]
+                rows_b = cur.fetchall()
+                # 다른 카테고리 혜택률은 '국내전체' 기본률을 뺀 값으로 저장돼 있다(겹침 방지).
+                # 화면에는 카드사가 안내하는 실제 혜택률(저장값 + 기본률)을 보여준다.
+                base = next((float(b["rate"]) for b in rows_b if b["category"] == "국내전체"), 0.0)
                 benefits = []
-                for b in cur.fetchall():
+                for b in rows_b:
                     raw = b["spend"] * float(b["rate"]) / 100
                     amount = min(raw, b["monthly_limit"]) if b["monthly_limit"] is not None else raw
-                    benefits.append(dict(category=b["category"], rate=num(b["rate"]), spend=int(b["spend"]),
+                    shown = float(b["rate"]) if b["category"] == "국내전체" else float(b["rate"]) + base
+                    benefits.append(dict(category=b["category"], rate=round(shown, 2), stored_rate=num(b["rate"]),
+                                         base_included=b["category"] != "국내전체" and base > 0,
+                                         spend=int(b["spend"]),
                                          limit=b["monthly_limit"], description=b["description"],
                                          amount=round(amount) if met_min else 0))
 
@@ -424,7 +433,7 @@ def detail():
             conn.rollback()
 
     return jsonify(combo=combo, total_spending=total, met_min_spending=met_min,
-                   benefits=benefits, conditions=conditions)
+                   base_rate=base, benefits=benefits, conditions=conditions)
 
 
 # ---------------------------------------------------------------- 오류 응답

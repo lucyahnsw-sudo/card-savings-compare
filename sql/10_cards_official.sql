@@ -15,7 +15,7 @@ INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, i
 SELECT company_id, '신한카드 Simple Plan+', '신용', 0, 50000, TRUE, 'https://www.shinhancard.com/pconts/html/card/apply/credit/1237252_2207.html', '여신협회 심의필 제2026-C1h-02346호 (2026.02.23~2027.02.22)', '2026-11-27', '실적 조건 없음'
 FROM fin_companies WHERE name = '신한카드';
 INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
-SELECT company_id, '신한카드 SOL트립앤J 체크', '체크', 300000, 0, TRUE, 'https://www.shinhancard.com/pconts/html/card/apply/check/1237542_2206.html', '준법감시 심의필 제20260414-Dpi-001호 (2026.04.14)', '2026-11-27', '일본 혜택은 반기 한도라 제외. 여신협회 심의필 번호는 페이지에 없음'
+SELECT company_id, '신한카드 SOL트립앤J 체크', '체크', 300000, 0, TRUE, 'https://www.shinhancard.com/pconts/html/card/apply/check/1237542_2206.html', '준법감시 심의필 제20260414-Dpi-001호 (2026.04.14)', '2026-11-27', '일본 혜택은 반기 한도라 제외. 여신협회 심의필 번호는 페이지에 없음. 연회비 금액이 페이지에 표시되지 않아(체크카드) 0원으로 둠'
 FROM fin_companies WHERE name = '신한카드';
 INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
 SELECT company_id, '신한카드 처음(ANNIVERSE)', '신용', 300000, 15000, TRUE, 'https://www.shinhancard.com/pconts/html/card/apply/credit/1227020_2207.html', '여신협회 심의필 제2025-C1h-16946호 (2025.11.21~2026.11.20)', '2026-11-27', '심의 유효기간이 2026.11.20에 끝남. 혜택 변경 여부 다시 확인 필요'
@@ -33,7 +33,7 @@ INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, i
 SELECT company_id, 'KB국민 My WE:SH 카드', '신용', 400000, 15000, TRUE, 'https://m.kbcard.com/cards/credit-cards/kb-my-wesh-card', '여신협회 심의필 제2026-C1h-16652호 (2026.11.03~2027.11.02)', '2026-11-27', '''더욱 진심'' 서비스팩은 이용자가 하나를 고르는 방식이라 제외. 건당 2,500원 한도는 반영 못 함'
 FROM fin_companies WHERE name = 'KB국민카드';
 INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
-SELECT company_id, 'BC 바로 ZONE 카드', '신용', 300000, 19000, TRUE, 'https://www.bccard.com/down/individual/customer/104520.pdf', '여신협회 심의필 제2025-C1a-16209호 (2025.11.07)', '2026-11-27', 'ZONE1 할인 받은 결제는 전월실적에서 빠지는데 DB는 반영 못 함. 상품설명서 PDF 표가 깨져 있어 한도는 낮은 구간(5천 원)으로 넣음'
+SELECT company_id, 'BC 바로 ZONE 카드', '신용', 300000, 19000, TRUE, 'https://www.bccard.com/down/individual/customer/104520.pdf', '여신협회 심의필 제2025-C1a-16209호 (2025.11.07)', '2026-11-27', 'ZONE1 할인 받은 결제는 전월실적에서 빠지는데 DB는 반영 못 함. 상품설명서 PDF 표가 깨져 있어 한도는 낮은 구간(5천 원)으로 넣음. 해외 할인은 ZONE1 소속인지 ZONE2인지 PDF 표가 깨져 판단이 엇갈려 제외'
 FROM fin_companies WHERE name = 'BC바로카드';
 
 INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
@@ -123,9 +123,6 @@ FROM cards c JOIN benefit_categories bc ON bc.name = '뷰티/패션' WHERE c.car
 INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
 SELECT c.card_id, bc.category_id, 7, 5000, 'PLAY-ZONE 넷플릭스·유튜브 정기결제, 쇼핑멤버십 7%, 월 5천원'
 FROM cards c JOIN benefit_categories bc ON bc.name = '디지털구독' WHERE c.card_name = 'BC 바로 ZONE 카드';
-INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
-SELECT c.card_id, bc.category_id, 1, NULL, 'ZONE2 해외 1% 결제일 할인, 실적·한도 없음'
-FROM cards c JOIN benefit_categories bc ON bc.name = '해외결제' WHERE c.card_name = 'BC 바로 ZONE 카드';
 
 -- 확인: 카드 수, 혜택 수, 한도 없는 5% 이상 혜택(0이어야 함)
 SELECT COUNT(*) AS cards FROM cards;

@@ -131,3 +131,5 @@ h1{margin:0;font-size:22px;line-height:1.45;font-weight:700;letter-spacing:-.4px
 .art.small{height:140px;margin-top:8px}
 .art.small{height:172px}
 .detail-hero .amt{color:var(--ink)}
+
+.gain.loss{color:var(--sub)}
