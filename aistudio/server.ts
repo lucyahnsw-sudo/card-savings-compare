@@ -164,7 +164,7 @@ SELECT c.card_id, c.card_name, c.card_type, c.annual_fee, c.min_spending, cc.nam
        r.my_rate, cb.card_benefit,
        LEAST(:saving, IFNULL(dp.max_limit, :saving)) AS applied_saving,
        LEAST(:saving, IFNULL(dp.max_limit, :saving))
-         * (r.my_rate / 100 / 12) * o.save_term * (o.save_term + 1) / 2 * 0.846 AS interest
+         * r.my_rate * o.save_term * (o.save_term + 1) / 2 * 0.846 / 1200 AS interest  -- 나눗셈을 맨 뒤에 둬야 소수점이 잘리지 않는다
 FROM v_my_rate r
 JOIN cards c             ON c.card_id = r.card_id
 JOIN fin_companies cc    ON cc.company_id = c.company_id
@@ -246,7 +246,7 @@ app.post("/api/detail", calcLimit, async (req, res, next) => {
           CASE WHEN bc.name = '국내전체' THEN :base_total ELSE IFNULL(s.monthly_amount, 0) END AS spend
         FROM card_benefits b JOIN benefit_categories bc ON bc.category_id = b.category_id
         LEFT JOIN user_spending s ON s.category_id = b.category_id AND s.user_id = :u
-        WHERE b.card_id = :card ORDER BY spend DESC`, { base_total: Number(bt.base_spending), u: userId, card: cardId });
+        WHERE b.card_id = :card ORDER BY spend DESC, b.benefit_id`, { base_total: Number(bt.base_spending), u: userId, card: cardId });
       // 업종 혜택률은 '국내전체' 기본률을 뺀 값으로 저장돼 있어서, 화면에는 더해서 보여준다
       const base = (bRows as Row[]).find((b) => b.category === "국내전체")?.rate ?? 0;
       const benefits = (bRows as Row[]).map((b) => {
@@ -266,7 +266,7 @@ app.post("/api/detail", calcLimit, async (req, res, next) => {
         JOIN deposit_products dp ON dp.product_id = pc.product_id
         JOIN cards c ON c.card_id = :card
         LEFT JOIN fin_companies card_co ON card_co.company_id = pc.card_company_id
-        WHERE pc.product_id = :p ORDER BY met DESC, pc.bonus_rate DESC`, { total, u: userId, card: cardId, p: row.product_id });
+        WHERE pc.product_id = :p ORDER BY met DESC, pc.bonus_rate DESC, pc.pc_id`, { total, u: userId, card: cardId, p: row.product_id });
       const conditions = (cRows as Row[]).map((c) => ({ type: c.type, bonus_rate: Number(c.bonus_rate), description: c.description,
         required_amount: c.required_amount, card_company: c.card_company, met: Boolean(Number(c.met)) }));
       return { combo, total_spending: total, met_min_spending: metMin, base_rate: base, benefits, conditions };

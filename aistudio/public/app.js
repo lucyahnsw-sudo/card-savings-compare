@@ -8,8 +8,22 @@ const signed = n => (Math.round(n) < 0 ? '−' : '+') + Math.abs(Math.round(n)).
 const man = n => (n % 10000 === 0 ? `${n / 10000}만` : `${(n / 10000).toFixed(1)}만`) + ' 원';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const ICON = {'교통':'🚌','통신':'📱','커피':'☕','쇼핑':'🛍️','해외결제':'✈️','배달':'🛵','디지털구독':'🎬','간편결제':'💳',
-  '마트/편의점':'🛒','공과금':'🧾','주유':'⛽','음식점':'🍽️','뷰티/패션':'💄','영화':'🎟️'};
+const svgI = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+// 소비처 라인 아이콘 (이모지 대신)
+const ICON = {'교통': svgI('<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l1.5-4M16 21l-1.5-4"/><circle cx="8.5" cy="14" r=".6"/><circle cx="15.5" cy="14" r=".6"/>'),
+  '통신': svgI('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
+  '커피': svgI('<path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2M11 3v2.5"/>'),
+  '쇼핑': svgI('<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'),
+  '해외결제': svgI('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.3 3.5 5.3 3.5 8.5s-1 6.2-3.5 8.5c-2.5-2.3-3.5-5.3-3.5-8.5s1-6.2 3.5-8.5z"/>'),
+  '배달': svgI('<circle cx="6.5" cy="17" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/><path d="M9 17h6M14 7h3l2.5 7.5M4 13h7l3-6"/>'),
+  '디지털구독': svgI('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l4 2-4 2zM8 20.5h8"/>'),
+  '간편결제': svgI('<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 14.5h3"/>'),
+  '마트/편의점': svgI('<path d="M3 4h2.5l2 11h10.5l2-8H6.5"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>'),
+  '공과금': svgI('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+  '주유': svgI('<path d="M5 20V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v15M3.5 20h12M5 10h9"/><path d="M14 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-2.5-2.5"/>'),
+  '음식점': svgI('<path d="M7 3v8M5 3v4.5a2 2 0 0 0 4 0V3M7 11v10M16.5 21V3c-2 1.5-3 4-3 7h3"/>'),
+  '뷰티/패션': svgI('<path d="M9.5 3h5v5h-5zM8 8h8l1 13H7z"/>'),
+  '영화': svgI('<path d="M4 7.5V6a1.5 1.5 0 0 1 1.5-1.5h13A1.5 1.5 0 0 1 20 6v1.5a2 2 0 0 0 0 4V13a2 2 0 0 0 0 4v1.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V17a2 2 0 0 0 0-4v-1.5a2 2 0 0 0 0-4z"/><path d="M10 4.5v15" stroke-dasharray="2 2"/>')};
 const COND_HELP = {'자동이체':'공과금이나 카드값을 이 통장에서 빠져나가게 할 수 있어요','첫거래':'처음 거래하는 은행이어도 괜찮아요',
   '비대면가입':'앱으로 가입할 수 있어요','마케팅동의':'은행 광고 수신에 동의할 수 있어요','청약보유':'주택청약 통장이 있어요'};
 
@@ -23,7 +37,6 @@ const BACK = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 const topBar = (title, back) => `<div class="top">${back ? `<button class="icon-btn" data-go="${back}" aria-label="이전">${BACK}</button>` : ''}<span class="title">${title}</span></div>`;
 const head = (step, title, sub) => `<div class="head">${step ? `<span class="step"><b>${step}</b> / 3</span>` : ''}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>`;
 const cardArt = (label) => `<div class="art" aria-hidden="true">
-  <div class="blob" style="left:70px;top:70px;width:70px;height:70px"></div>
   <div class="card" style="left:calc(50% - 84px);top:60px;width:168px;height:108px;transform:rotate(-10deg)"><div class="chipgold"></div></div>
   <div class="coin" style="left:calc(50% + 40px);top:140px;width:58px;height:58px">${label || '%'}</div></div>`;
 
@@ -94,7 +107,7 @@ const screens = {
     const total = totalSpend();
     return `<section class="screen">${topBar('정보 입력', 'pick')}
       ${head(1, '한 달에 얼마 쓰나요?', '대략적인 금액이면 충분해요')}
-      <div class="fields">${cats.map(c => `<div class="field"><label for="amt-${c.id}">${ICON[c.name] || ''} ${esc(c.name)}</label>
+      <div class="fields">${cats.map(c => `<div class="field"><label for="amt-${c.id}"><span class="ico">${ICON[c.name] || ''}</span>${esc(c.name)}</label>
         <input id="amt-${c.id}" data-amt="${c.id}" inputmode="numeric" placeholder="0" value="${state.spending[c.id] ? won(state.spending[c.id]) : ''}"><span class="unit">원</span></div>`).join('')}
         <div class="total"><span>월 합계</span><b id="sum">${won(total)}원</b></div>
         ${state.amountError ? `<span class="err" role="alert">${state.amountError}</span>` : ''}</div>
@@ -140,8 +153,8 @@ const screens = {
       ${cardArt('1위').replace('class="art"', 'class="art small"').replace(/top:60px/, 'top:24px').replace(/top:140px/, 'top:84px').replace(/top:70px/, 'top:30px')}
       <div class="detail-hero" style="padding-top:0"><span class="lead">한 달에 남는 돈</span><span class="amt" style="color:var(--ink)">${signed(best.monthly_gain)}원</span>
         <span style="font-size:15px;font-weight:600;line-height:1.5">${esc(best.card_name)}<br><span style="color:var(--sub);font-weight:500">+ ${esc(best.product_name)} ${best.my_rate}%</span></span></div>
-      <div class="bar" aria-hidden="true"><i style="width:${Math.max(0, cardNet) / sum * 100}%;background:var(--accent)"></i><i style="width:${best.interest_month / sum * 100}%;background:var(--orange)"></i></div>
-      <div class="legend"><span><b style="background:var(--accent)"></b>카드 ${won(cardNet)}원</span><span><b style="background:var(--orange)"></b>적금 ${won(best.interest_month)}원</span></div>
+      <div class="bar" aria-hidden="true"><i style="width:${Math.max(0, cardNet) / sum * 100}%;background:var(--accent)"></i><i style="width:${best.interest_month / sum * 100}%;background:var(--save)"></i></div>
+      <div class="legend"><span><b style="background:var(--accent)"></b>카드 ${won(cardNet)}원</span><span><b style="background:var(--save)"></b>적금 ${won(best.interest_month)}원</span></div>
       ${rest.length ? `<div class="box2"><h2>다른 조합 <small style="font-size:12px;font-weight:400;color:var(--mute)">한 달에 남는 돈</small></h2>
         ${rest.map((c, i) => `<button class="combo" data-detail="${i + 1}"><span class="rank">${i + 2}</span>
           <span class="txt"><span class="t1">${esc(c.card_name)}</span><span class="t2">${esc(c.bank)} ${esc(c.product_name)} · ${c.my_rate}%</span></span>
@@ -173,8 +186,8 @@ const screens = {
     }
     return `<section class="screen">${topBar('조합 상세', 'results')}
       <div class="detail-hero"><span class="lead" style="font-size:14px">${esc(c.card_name)} + ${esc(c.product_name)}</span><span class="amt">한 달 ${signed(c.monthly_gain)}원</span></div>
-      <div class="bar" aria-hidden="true"><i style="width:${Math.max(0, cardNet) / sum * 100}%;background:var(--accent)"></i><i style="width:${c.interest_month / sum * 100}%;background:var(--orange)"></i></div>
-      <div class="legend"><span><b style="background:var(--accent)"></b>카드 ${won(cardNet)}원</span><span><b style="background:var(--orange)"></b>적금 ${won(c.interest_month)}원</span></div>
+      <div class="bar" aria-hidden="true"><i style="width:${Math.max(0, cardNet) / sum * 100}%;background:var(--accent)"></i><i style="width:${c.interest_month / sum * 100}%;background:var(--save)"></i></div>
+      <div class="legend"><span><b style="background:var(--accent)"></b>카드 ${won(cardNet)}원</span><span><b style="background:var(--save)"></b>적금 ${won(c.interest_month)}원</span></div>
       ${body}<div style="height:32px"></div></section>`;
   },
 

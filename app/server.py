@@ -253,7 +253,7 @@ SELECT c.card_id, c.card_name, c.card_type, c.annual_fee, c.min_spending,
        r.my_rate, cb.card_benefit,
        LEAST(%(saving)s, IFNULL(dp.max_limit, %(saving)s)) AS applied_saving,
        LEAST(%(saving)s, IFNULL(dp.max_limit, %(saving)s))
-         * (r.my_rate / 100 / 12) * o.save_term * (o.save_term + 1) / 2 * 0.846 AS interest
+         * r.my_rate * o.save_term * (o.save_term + 1) / 2 * 0.846 / 1200 AS interest  -- 나눗셈을 맨 뒤에 둬야 소수점이 잘리지 않는다
 FROM v_my_rate r
 JOIN cards c             ON c.card_id = r.card_id
 JOIN fin_companies cc    ON cc.company_id = c.company_id
@@ -398,7 +398,7 @@ def detail():
                     JOIN benefit_categories bc ON bc.category_id = b.category_id
                     LEFT JOIN user_spending s ON s.category_id = b.category_id AND s.user_id = %(user_id)s
                     WHERE b.card_id = %(card_id)s
-                    ORDER BY spend DESC""", dict(base_total=base_total, user_id=user_id, card_id=card_id))
+                    ORDER BY spend DESC, b.benefit_id""", dict(base_total=base_total, user_id=user_id, card_id=card_id))
                 met_min = total >= row["min_spending"]
                 rows_b = cur.fetchall()
                 # 다른 카테고리 혜택률은 '국내전체' 기본률을 뺀 값으로 저장돼 있다(겹침 방지).
@@ -432,7 +432,7 @@ def detail():
                     JOIN cards c                 ON c.card_id = %(card_id)s
                     LEFT JOIN fin_companies card_co ON card_co.company_id = pc.card_company_id
                     WHERE pc.product_id = %(product_id)s
-                    ORDER BY met DESC, pc.bonus_rate DESC""",
+                    ORDER BY met DESC, pc.bonus_rate DESC, pc.pc_id""",
                             dict(total=total, user_id=user_id, card_id=card_id, product_id=row["product_id"]))
                 conditions = [dict(type=c["type"], bonus_rate=num(c["bonus_rate"]), description=c["description"],
                                    required_amount=c["required_amount"], card_company=c["card_company"],

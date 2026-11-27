@@ -1,5 +1,7 @@
 # 내금리 배포: TiDB Cloud + Google AI Studio
 
+> 체크리스트·프롬프트·화면 가이드는 `aistudio/guide/`에 따로 있다. 처음이면 `guide/00_순서.md`부터.
+
 수업 자료(book-compass)와 같은 순서다. DB는 TiDB Cloud Starter, 화면과 서버는 AI Studio에서 만들어 Publish 한다.
 Flask(`app/server.py`)는 내 컴퓨터에서 시험할 때만 쓰고, 배포는 이 폴더의 `server.ts`(Node)로 한다. 두 서버는 같은 API를 돌려준다.
 
@@ -13,11 +15,15 @@ Flask(`app/server.py`)는 내 컴퓨터에서 시험할 때만 쓰고, 배포는
 ## 1. TiDB Cloud에 DB 만들기
 
 1. tidbcloud.com → Create Resource → **Starter**, MySQL Compatible, 리전 Tokyo (ap-northeast-1)
-2. SQL Editor에서 `tidb/01_setup_all.sql` 전체를 붙여넣고 실행 → 마지막 확인 결과가 cards 21, card_benefits 61, benefit_categories 15 이면 성공
+2. SQL Editor에서 `tidb/01_setup_all.sql` 전체를 붙여넣고 실행 → 마지막 확인 결과가 cards 30, card_benefits 78, benefit_categories 15 이면 성공
 3. Connect → Public Endpoint → Generate Password. HOST, PORT(4000), USERNAME(`접두어.root`), PASSWORD를 메모
 4. (선택) `tidb/02_app_user.sql`로 화면 서버 전용 계정을 만든다. 접두어를 꼭 바꿀 것
 
 ## 2. 적금 금리 넣기
+
+API 키가 아직 없으면 SQL Editor에서 `tidb/03_savings_snapshot.sql`(2026-11-27 금융상품한눈에 공시, 은행 정액적립 적금 17개)을 먼저 실행한다.
+키가 생기면 아래 스크립트가 같은 상품을 덮어쓴다.
+
 
 내 컴퓨터에서 `.env`를 TiDB로 바꾸고 한 번 돌린다.
 
