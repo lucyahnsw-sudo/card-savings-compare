@@ -15,3 +15,8 @@ __pycache__/
 # 카드 이미지 파일: 카드사 저작물이라 올리지 않음 (출처는 docs/card_images.csv)
 card_images/
 *.mhtml
+
+# AI Studio 서버 설정 파일은 올린다 (위의 *.json 규칙 예외)
+!aistudio/package.json
+!aistudio/tsconfig.json
+aistudio/node_modules/
