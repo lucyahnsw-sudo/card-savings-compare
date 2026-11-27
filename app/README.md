@@ -49,8 +49,10 @@ DB 접속 정보는 저장소 루트의 `.env`(MYSQL_HOST, MYSQL_USER, MYSQL_PAS
 
 ## 배포 (Cloud Run + Cloud SQL for MySQL)
 
-1. Cloud SQL에서 MySQL 인스턴스를 만들고 `sql/01`~`08`을 순서대로 실행한다. `08_app_users.sql`의 비밀번호는 바꿔서 실행한다.
-2. 카드 데이터는 카드사 공식 상품설명서 기준으로 다시 입력한 것만 넣는다. 카드고릴라를 옮긴 수업용 데이터는 넣지 않는다.
+1. Cloud SQL에서 MySQL 인스턴스를 만들고 `sql/01`~`10`을 순서대로 실행한다. `08_app_users.sql`의 비밀번호는 바꿔서 실행한다.
+2. 카드 데이터는 `10_cards_official.sql`(카드사 공식 출처 기준)만 넣는다. 카드고릴라를 옮긴 수업용 데이터는 넣지 않는다.
+   값을 고칠 때는 `docs/cards_official.csv`, `docs/card_benefits_official.csv`를 고치고 `python scripts/build_cards_sql.py`로 다시 만든다.
+   아직 못 넣은 카드와 이유는 `docs/cards_pending.csv`에 있다.
 3. DB 비밀번호를 Secret Manager에 `naegeumri-db-pw`로 저장한다.
 4. 저장소 루트에서 배포한다.
 
