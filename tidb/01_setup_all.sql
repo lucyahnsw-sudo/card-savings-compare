@@ -504,6 +504,27 @@ FROM fin_companies WHERE name = 'KB국민카드';
 INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
 SELECT company_id, '하나 트래블로그+(플러스) 신용카드', '신용', 0, 20000, TRUE, 'https://m.hanacard.co.kr/MKEVT1010M.web?EVN_SEQ=60323', '여신금융협회 심의필 제2026-C1h-03699호 (2026.03.11~2027.03.10)', '2026-11-27', '일본 가맹점 정액 캐시백(시즌1)·항공·면세점·OTA 3%·하나Pay 1.3%는 정액이거나 카테고리 일부·결제수단 조건이라 제외. 해외 3%는 신용결제 설정 시에만'
 FROM fin_companies WHERE name = '하나카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '현대카드ZERO Edition3(할인형)', '신용', 0, 15000, TRUE, 'https://card.hyundaicard.com/card/실적조건없이적립할인.html', '여신협회 심의필 제2026-C1h-08263호 (2026.05.29~2027.05.28)', '2026-11-27', '실적·한도 없음'
+FROM fin_companies WHERE name = '현대카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '현대카드ZERO Edition3(포인트형)', '신용', 0, 15000, TRUE, 'https://card.hyundaicard.com/card/실적조건없이적립할인.html', '여신협회 심의필 제2026-C1h-08263호 (2026.05.29~2027.05.28)', '2026-11-27', '실적·한도 없음. M포인트 1:1로 계산'
+FROM fin_companies WHERE name = '현대카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '현대카드M', '신용', 500000, 30000, TRUE, 'https://card.hyundaicard.com/card/추천카드.html', '여신협회 심의필 제2026-C1h-08994호 (2026.06.11~2027.06.10)', '2026-11-27', '온라인쇼핑몰·일반음식점·해외 5%는 전월 100만원 이상 구간이라 제외(최저 구간 기준). M포인트 1:1'
+FROM fin_companies WHERE name = '현대카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '알파벳카드D', '신용', 400000, 15000, TRUE, 'https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardwcd=HCD', '여신협회 심의필 제2026-C1h-13730호 (2026.09.08~2027.09.07)', '2026-11-27', '편의점 5%는 GS25·CU·세븐일레븐·이마트24만이라 제외'
+FROM fin_companies WHERE name = '현대카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '알파벳카드S', '신용', 400000, 15000, TRUE, 'https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardwcd=HCS', '여신협회 심의필 제2026-C1h-13238호 (2026.08.25~2027.08.24)', '2026-11-27', '편의점 5%는 제외. 마트/편의점 10%는 대형마트·슈퍼마켓 기준'
+FROM fin_companies WHERE name = '현대카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '알파벳카드T', '신용', 0, 15000, TRUE, 'https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardwcd=HCT', '여신협회 심의필 제2026-C1h-13311호 (2026.08.27~2027.08.26)', '2026-11-27', '실적·한도 없음'
+FROM fin_companies WHERE name = '현대카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '신한카드 Deep Oil', '신용', 300000, 10000, TRUE, 'https://www.shinhancard.com/pconts/html/card/apply/credit/1188274_2207.html', '여신협회 심의필 제2026-C1a-11879호 (2026.08.07)', '2026-11-27', '정유사 1곳 선택(GS칼텍스·SK에너지·S-OIL·HD현대오일뱅크). 정비소·주차장은 카테고리 없음, 편의점·커피·택시 5%는 GS25·CU·스타벅스·이디야만이라 제외. 연회비는 신한카드 추천카드 페이지 기준'
+FROM fin_companies WHERE name = '신한카드';
 
 INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
 SELECT c.card_id, bc.category_id, 10, 1500, '월납 할인: 전기·도시가스·통신 10%, 월 3천원(30~50만 구간)'
@@ -697,6 +718,48 @@ FROM cards c JOIN benefit_categories bc ON bc.name = '국내전체' WHERE c.card
 INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
 SELECT c.card_id, bc.category_id, 2, 33333, '해외 가맹점 3% 하나머니 적립, 월 5만 하나머니 (신용결제 설정 시)'
 FROM cards c JOIN benefit_categories bc ON bc.name = '해외결제' WHERE c.card_name = '하나 트래블로그+(플러스) 신용카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 0.8, NULL, '국내외 가맹점 0.8% 청구할인, 실적·한도 없음'
+FROM cards c JOIN benefit_categories bc ON bc.name = '국내전체' WHERE c.card_name = '현대카드ZERO Edition3(할인형)';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 1.2, NULL, '국내외 가맹점 1.2% M포인트 적립, 실적·한도 없음'
+FROM cards c JOIN benefit_categories bc ON bc.name = '국내전체' WHERE c.card_name = '현대카드ZERO Edition3(포인트형)';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 1.5, NULL, '전월 50만원 이상 시 국내외 가맹점 1.5% M포인트 적립'
+FROM cards c JOIN benefit_categories bc ON bc.name = '국내전체' WHERE c.card_name = '현대카드M';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 5000, '일반음식점·배달 앱 10%, 통합 월 1만원(40~80만)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '음식점' WHERE c.card_name = '알파벳카드D';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 5000, '배달의민족·쿠팡이츠·요기요 10%'
+FROM cards c JOIN benefit_categories bc ON bc.name = '배달' WHERE c.card_name = '알파벳카드D';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 5, 2500, '커피전문점·편의점·대중교통 5%, 통합 월 5천원(40~80만)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '커피' WHERE c.card_name = '알파벳카드D';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 5, 2500, '대중교통(시내버스·지하철·택시) 5%'
+FROM cards c JOIN benefit_categories bc ON bc.name = '교통' WHERE c.card_name = '알파벳카드D';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 5000, '온·오프라인 쇼핑 10%, 통합 월 1만원(40~80만)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '쇼핑' WHERE c.card_name = '알파벳카드S';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 5000, '대형마트·슈퍼마켓 10%'
+FROM cards c JOIN benefit_categories bc ON bc.name = '마트/편의점' WHERE c.card_name = '알파벳카드S';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 5, 2500, '커피전문점·편의점·대중교통 5%, 통합 월 5천원(40~80만)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '커피' WHERE c.card_name = '알파벳카드S';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 5, 2500, '대중교통(시내버스·지하철·택시) 5%'
+FROM cards c JOIN benefit_categories bc ON bc.name = '교통' WHERE c.card_name = '알파벳카드S';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 0.7, NULL, '국내 가맹점 0.7% 청구할인, 실적·한도 없음'
+FROM cards c JOIN benefit_categories bc ON bc.name = '국내전체' WHERE c.card_name = '알파벳카드T';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 1.3, NULL, '해외 온·오프라인 2% 청구할인, 실적·한도 없음'
+FROM cards c JOIN benefit_categories bc ON bc.name = '해외결제' WHERE c.card_name = '알파벳카드T';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 15000, '선택한 정유사 10% 결제일 할인, 월 이용금액 15만원까지(30~70만)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '주유' WHERE c.card_name = '신한카드 Deep Oil';
 
 -- 확인: 카드 수, 혜택 수, 한도 없는 5% 이상 혜택(0이어야 함)
 SELECT COUNT(*) AS cards FROM cards;
