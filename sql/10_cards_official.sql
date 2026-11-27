@@ -81,6 +81,9 @@ FROM fin_companies WHERE name = '현대카드';
 INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
 SELECT company_id, '알파벳카드B', '신용', 400000, 15000, TRUE, 'https://www.hyundaicard.com/HCSP/Alphabet_Life.html', '여신협회 심의필 제2026-C1h-10716호 (2026.07.20~2027.07.19, 알파벳카드 안내 페이지)', '2026-11-27', '카페·편의점·대중교통 5% 중 편의점은 카테고리 일부라 제외'
 FROM fin_companies WHERE name = '현대카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, 'KB NEED Pay 카드', '신용', 0, 19000, TRUE, 'https://card.kbcard.com/CXPRICAC0076.cms?mainCC=a&cooperationcode=09800', '준법감시인 심의필 261026-03525-HPP (2026.10.26)', '2026-11-27', 'KB Pay·네이버·카카오·토스페이 할인은 결제수단 조건이라 제외. AI구독/인앱/해외 10%는 페이지 안에서 실적 구간 표기가 엇갈려 제외'
+FROM fin_companies WHERE name = 'KB국민카드';
 
 INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
 SELECT c.card_id, bc.category_id, 10, 1500, '월납 할인: 전기·도시가스·통신 10%, 월 3천원(30~50만 구간)'
@@ -265,6 +268,9 @@ FROM cards c JOIN benefit_categories bc ON bc.name = '커피' WHERE c.card_name 
 INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
 SELECT c.card_id, bc.category_id, 5, 2500, '대중교통 5%'
 FROM cards c JOIN benefit_categories bc ON bc.name = '교통' WHERE c.card_name = '알파벳카드B';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 2, NULL, '해외 가맹점 2% 할인, 한도·전월실적 조건 없음 (국내외겸용만)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '해외결제' WHERE c.card_name = 'KB NEED Pay 카드';
 
 -- 확인: 카드 수, 혜택 수, 한도 없는 5% 이상 혜택(0이어야 함)
 SELECT COUNT(*) AS cards FROM cards;
