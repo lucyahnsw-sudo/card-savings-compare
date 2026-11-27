@@ -501,6 +501,9 @@ FROM fin_companies WHERE name = '현대카드';
 INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
 SELECT company_id, 'KB NEED Pay 카드', '신용', 0, 19000, TRUE, 'https://card.kbcard.com/CXPRICAC0076.cms?mainCC=a&cooperationcode=09800', '준법감시인 심의필 261026-03525-HPP (2026.10.26)', '2026-11-27', 'KB Pay·네이버·카카오·토스페이 할인은 결제수단 조건이라 제외. AI구독/인앱/해외 10%는 페이지 안에서 실적 구간 표기가 엇갈려 제외'
 FROM fin_companies WHERE name = 'KB국민카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '하나 트래블로그+(플러스) 신용카드', '신용', 0, 20000, TRUE, 'https://m.hanacard.co.kr/MKEVT1010M.web?EVN_SEQ=60323', '여신금융협회 심의필 제2026-C1h-03699호 (2026.03.11~2027.03.10)', '2026-11-27', '일본 가맹점 정액 캐시백(시즌1)·항공·면세점·OTA 3%·하나Pay 1.3%는 정액이거나 카테고리 일부·결제수단 조건이라 제외. 해외 3%는 신용결제 설정 시에만'
+FROM fin_companies WHERE name = '하나카드';
 
 INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
 SELECT c.card_id, bc.category_id, 10, 1500, '월납 할인: 전기·도시가스·통신 10%, 월 3천원(30~50만 구간)'
@@ -688,6 +691,12 @@ FROM cards c JOIN benefit_categories bc ON bc.name = '교통' WHERE c.card_name 
 INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
 SELECT c.card_id, bc.category_id, 2, NULL, '해외 가맹점 2% 할인, 한도·전월실적 조건 없음 (국내외겸용만)'
 FROM cards c JOIN benefit_categories bc ON bc.name = '해외결제' WHERE c.card_name = 'KB NEED Pay 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 1, NULL, '국내외 전 가맹점 1% 하나머니 적립, 한도·전월실적 없음'
+FROM cards c JOIN benefit_categories bc ON bc.name = '국내전체' WHERE c.card_name = '하나 트래블로그+(플러스) 신용카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 2, 33333, '해외 가맹점 3% 하나머니 적립, 월 5만 하나머니 (신용결제 설정 시)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '해외결제' WHERE c.card_name = '하나 트래블로그+(플러스) 신용카드';
 
 -- 확인: 카드 수, 혜택 수, 한도 없는 5% 이상 혜택(0이어야 함)
 SELECT COUNT(*) AS cards FROM cards;
