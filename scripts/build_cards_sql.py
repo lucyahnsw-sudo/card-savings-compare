@@ -21,7 +21,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CATEGORIES = {"교통", "통신", "커피", "쇼핑", "해외결제", "국내전체", "배달", "디지털구독", "간편결제",
               "마트/편의점", "공과금", "주유", "음식점", "뷰티/패션", "영화"}
-COMPANIES = {"신한카드", "KB국민카드", "우리카드", "삼성카드", "현대카드", "롯데카드", "하나카드", "BC바로카드"}
+COMPANIES = {"신한카드", "KB국민카드", "우리카드", "삼성카드", "현대카드", "롯데카드", "하나카드", "BC바로카드", "NH농협카드"}
+# fin_companies에 들어갈 이름. 농협카드는 적금 우대조건(카드실적)과 이어지도록
+# 금융상품한눈에 API가 쓰는 은행 이름을 그대로 쓴다 (04_categories.sql 주석과 같은 기준)
+DB_NAME = {"NH농협카드": ("농협은행주식회사", "은행")}
 
 
 def q(v):
@@ -73,14 +76,19 @@ def main():
            "-- 카드사 공식 페이지·상품설명서 기준. 출처는 cards.source_url, review_no",
            "-- 기존 카드 데이터(수업용, 카드고릴라 화면 기준)를 모두 지우고 다시 넣는다",
            "USE finance_db;", "SET SQL_SAFE_UPDATES = 0;", "",
-           "DELETE FROM saved_combos;", "DELETE FROM card_benefits;", "DELETE FROM cards;", ""]
+           "DELETE FROM saved_combos;", "DELETE FROM card_benefits;", "DELETE FROM cards;", "",
+           "-- 카드사가 아직 없으면 만든다 (이미 있으면 그대로)"]
+    for co in sorted({c["company"] for c in cards}):
+        name, kind = DB_NAME.get(co, (co, "카드사"))
+        out.append(f"INSERT IGNORE INTO fin_companies (name, company_type) VALUES ({q(name)}, {q(kind)});")
+    out.append("")
     for c in cards:
         out.append(
             "INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, "
             "source_url, review_no, data_checked_on, data_note)\n"
             f"SELECT company_id, {q(c['card_name'])}, {q(c['card_type'])}, {int(c['min_spending'])}, "
             f"{int(c['annual_fee'])}, TRUE, {q(c['source_url'])}, {q(c['review_no'])}, {q(c['checked_on'])}, "
-            f"{q(c['note'][:300])}\nFROM fin_companies WHERE name = {q(c['company'])};")
+            f"{q(c['note'][:300])}\nFROM fin_companies WHERE name = {q(DB_NAME.get(c['company'], (c['company'],))[0])};")
     out.append("")
     for b in benefits:
         out.append(

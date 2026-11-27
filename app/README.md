@@ -47,7 +47,13 @@ DB 접속 정보는 저장소 루트의 `.env`(MYSQL_HOST, MYSQL_USER, MYSQL_PAS
 월 남는 돈 = 카드 혜택(v_card_benefit) − 연회비 ÷ 12 + 세후 이자 ÷ 기간
 세후 이자는 정액적립 단리 공식, 이자소득세 15.4% 차감. 같은 카드는 결과에 최대 2번까지만 보여준다.
 
-## 배포 (Cloud Run + Cloud SQL for MySQL)
+## 배포
+
+수업 방식(TiDB Cloud + Google AI Studio)으로 배포한다: `aistudio/DEPLOY.md`.
+SQL 실행 순서는 `tidb/01_setup_all.sql`에 묶여 있다 (01 → 04 → 03 앞부분 → 06 → 07 → 09 → 02 → 10, 적금을 넣은 뒤 03b).
+아래는 Cloud SQL로 직접 올릴 때의 다른 방법이다.
+
+### (다른 방법) Cloud Run + Cloud SQL for MySQL
 
 1. Cloud SQL에서 MySQL 인스턴스를 만들고 `sql/01`~`10`을 순서대로 실행한다. `08_app_users.sql`의 비밀번호는 바꿔서 실행한다.
 2. 카드 데이터는 `10_cards_official.sql`(카드사 공식 출처 기준)만 넣는다. 카드고릴라를 옮긴 수업용 데이터는 넣지 않는다.

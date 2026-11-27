@@ -8,6 +8,16 @@ DELETE FROM saved_combos;
 DELETE FROM card_benefits;
 DELETE FROM cards;
 
+-- 카드사가 아직 없으면 만든다 (이미 있으면 그대로)
+INSERT IGNORE INTO fin_companies (name, company_type) VALUES ('BC바로카드', '카드사');
+INSERT IGNORE INTO fin_companies (name, company_type) VALUES ('KB국민카드', '카드사');
+INSERT IGNORE INTO fin_companies (name, company_type) VALUES ('농협은행주식회사', '은행');
+INSERT IGNORE INTO fin_companies (name, company_type) VALUES ('롯데카드', '카드사');
+INSERT IGNORE INTO fin_companies (name, company_type) VALUES ('신한카드', '카드사');
+INSERT IGNORE INTO fin_companies (name, company_type) VALUES ('우리카드', '카드사');
+INSERT IGNORE INTO fin_companies (name, company_type) VALUES ('하나카드', '카드사');
+INSERT IGNORE INTO fin_companies (name, company_type) VALUES ('현대카드', '카드사');
+
 INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
 SELECT company_id, '신한카드 Mr.Life', '신용', 300000, 15000, TRUE, 'https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207.html', '여신협회 심의필 제2026-C1a-09920호 (2026.07.01)', '2026-11-27', '야간(21~09시)·주말 할인은 시간·요일 조건이라 제외'
 FROM fin_companies WHERE name = '신한카드';
@@ -35,6 +45,42 @@ FROM fin_companies WHERE name = 'KB국민카드';
 INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
 SELECT company_id, 'BC 바로 ZONE 카드', '신용', 300000, 19000, TRUE, 'https://www.bccard.com/down/individual/customer/104520.pdf', '여신협회 심의필 제2025-C1a-16209호 (2025.11.07)', '2026-11-27', 'ZONE1 할인 받은 결제는 전월실적에서 빠지는데 DB는 반영 못 함. 상품설명서 PDF 표가 깨져 있어 한도는 낮은 구간(5천 원)으로 넣음. 해외 할인은 ZONE1 소속인지 ZONE2인지 PDF 표가 깨져 판단이 엇갈려 제외'
 FROM fin_companies WHERE name = 'BC바로카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '굿데이카드', '신용', 300000, 5000, TRUE, 'https://m.kbcard.com/CRD/DVIEW/MCAMCXHIACRC0002?mainCC=b&allianceCode=09061', '여신협회 심의필 제2020-C1h-09146호 (2020.10.12)', '2026-11-27', '페이지 심의 번호가 2020년 것이라 최신 상품설명서와 다를 수 있음. 대중교통·외식은 1구간(30만) 한도가 표에 없어 제외, 주유는 원 단위라 제외'
+FROM fin_companies WHERE name = 'KB국민카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, 'BC 바로 MACAO 카드', '신용', 300000, 12000, TRUE, 'https://m.bccard.com/app/mobileweb/CardDetail.do?exec=cardDetail&cardGdsNo=101010', '여신협회 심의필 제2026-C1h-07258호 (2026.05.18~2027.05.17)', '2026-11-27', '주유·장보기는 건당 금액이 클수록 할인율이 오르는데 가장 낮은 3%로 넣음'
+FROM fin_companies WHERE name = 'BC바로카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, 'BC 바로 케이뱅크 히든카드', '신용', 400000, 25000, TRUE, 'https://m.bccard.com/app/mobileweb/CardDetail.do?exec=cardDetail&cardGdsNo=105000', '여신협회 심의필 제2026-C1a-10188호 (2026.07.06)', '2026-11-27', '결제계좌가 케이뱅크여야 함. 간편결제 할인은 건당 1만원 이상·건당 3천원 한도라 실제보다 크게 나올 수 있음'
+FROM fin_companies WHERE name = 'BC바로카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '올바른 FLEX 카드', '신용', 300000, 10000, TRUE, 'https://card.nonghyup.com/file/ebank/product/info/F10043.pdf', '여신협회 심의필 제2026-C1a-11402호 (2026.07.30)', '2026-11-27', '스타벅스 50%는 커피 카테고리 일부라 제외. 할인 받은 금액은 전월실적에서 빠지는데 DB는 반영 못 함. 서비스마다 건당 최소 금액 조건 있음'
+FROM fin_companies WHERE name = '농협은행주식회사';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '카드의정석2 SUPER', '신용', 0, 30000, TRUE, 'https://m.wooricard.com/ai-data/cardDetail_standard2Super.html', '여신협회 심의필 제2026-C1h-09641호 (2026.06.26~2027.06.25)', '2026-11-27', '국내외 가맹점 2%, 월 한도 10만원. 공공요금·관리비·세금은 할인 제외'
+FROM fin_companies WHERE name = '우리카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '카드의정석2 ROUTINE', '신용', 500000, 28000, TRUE, 'https://m.wooricard.com/ai-data/cardDetail_standard25Routine.html', '여신협회 심의필 제2026-C1h-08304호 (2026.06.05~2027.06.04)', '2026-11-27', '해외 1.5%는 반기 한도라 제외, 간편결제 1천원은 원 단위라 제외'
+FROM fin_companies WHERE name = '우리카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '카드의정석2 SHOPPING+', '신용', 300000, 12000, TRUE, 'https://m.wooricard.com/ai-data/cardDetail_standardShoppingPlus.html', '여신협회 심의필 제2026-C1h-09641호로 읽힘 (SUPER와 같은 번호라 확인 필요)', '2026-11-27', '건당 5만원 이용분까지만 할인. 스타벅스·폴바셋, 주말 주유는 제외'
+FROM fin_companies WHERE name = '우리카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, 'LOCA 365 카드', '신용', 500000, 20000, TRUE, 'https://www.lottecard.co.kr/app/LPCDADB_V100.lc?vtCdKndC=P14028-A14028', '여신협회 심의필 제2024-C1a-13338호 (2024.10.29)', '2026-11-27', '건당 2만원 이상 결제만 할인이라 대중교통은 제외. 보험료·학습지는 카테고리가 없어 제외'
+FROM fin_companies WHERE name = '롯데카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '디지로카 London', '신용', 0, 20000, TRUE, 'https://m.lottecard.co.kr/front/card/basic/credit/info/london/', '여신협회 심의필 제2024-C1h-13941호 (2024.11.11)', '2026-11-27', '즉시결제·자동결제 1% 추가 캐시백은 결제 방식 조건이라 제외'
+FROM fin_companies WHERE name = '롯데카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, 'LOCA LIKIT 2.0', '신용', 0, 20000, TRUE, 'https://www.lottecard.co.kr/app/LPCDADB_V100.lc?vtCdKndC=P15835-A15835', '여신협회 심의필 제2026-C1a-05322호 (2026.04.15)', '2026-11-27', '대중교통·택시·공과금은 할인 제외인데 DB는 공과금만 뺌(교통은 반영 못 함)'
+FROM fin_companies WHERE name = '롯데카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '알파벳카드O', '신용', 400000, 15000, TRUE, 'https://www.hyundaicard.com/HCSP/Alphabet_Life.html', '여신협회 심의필 제2026-C1h-10716호 (2026.07.20~2027.07.19, 알파벳카드 안내 페이지)', '2026-11-27', NULL
+FROM fin_companies WHERE name = '현대카드';
+INSERT INTO cards (company_id, card_name, card_type, min_spending, annual_fee, is_active, source_url, review_no, data_checked_on, data_note)
+SELECT company_id, '알파벳카드B', '신용', 400000, 15000, TRUE, 'https://www.hyundaicard.com/HCSP/Alphabet_Life.html', '여신협회 심의필 제2026-C1h-10716호 (2026.07.20~2027.07.19, 알파벳카드 안내 페이지)', '2026-11-27', '카페·편의점·대중교통 5% 중 편의점은 카테고리 일부라 제외'
+FROM fin_companies WHERE name = '현대카드';
 
 INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
 SELECT c.card_id, bc.category_id, 10, 1500, '월납 할인: 전기·도시가스·통신 10%, 월 3천원(30~50만 구간)'
@@ -123,6 +169,102 @@ FROM cards c JOIN benefit_categories bc ON bc.name = '뷰티/패션' WHERE c.car
 INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
 SELECT c.card_id, bc.category_id, 7, 5000, 'PLAY-ZONE 넷플릭스·유튜브 정기결제, 쇼핑멤버십 7%, 월 5천원'
 FROM cards c JOIN benefit_categories bc ON bc.name = '디지털구독' WHERE c.card_name = 'BC 바로 ZONE 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 3000, '통신(전화·인터넷·케이블TV) 10%, 1구간 월 할인 제공 이용금액 3만원/한도 3천원'
+FROM cards c JOIN benefit_categories bc ON bc.name = '통신' WHERE c.card_name = '굿데이카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 3, 7500, '주유 건당 3만원 미만 3%~7만원 이상 10%, 영역 한도 1만원·통합 1.5만원(30만 구간)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '주유' WHERE c.card_name = 'BC 바로 MACAO 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 3, 3750, '장보기 온라인(쿠팡·네이버페이·컬리·SSG.COM·배민B마트) 5만원 미만 3%'
+FROM cards c JOIN benefit_categories bc ON bc.name = '쇼핑' WHERE c.card_name = 'BC 바로 MACAO 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 3, 3750, '장보기 대형마트·기타 마트 5만원 미만 3%'
+FROM cards c JOIN benefit_categories bc ON bc.name = '마트/편의점' WHERE c.card_name = 'BC 바로 MACAO 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 2, NULL, '해외 가맹점 2%, 전월실적·한도 없음'
+FROM cards c JOIN benefit_categories bc ON bc.name = '해외결제' WHERE c.card_name = 'BC 바로 MACAO 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 6, 10000, '네이버·카카오·쿠팡페이 국내 온라인 6%, 건당 1만원 이상·건당 3천원, 월 1만원(40~100만)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '간편결제' WHERE c.card_name = 'BC 바로 케이뱅크 히든카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 2, NULL, '해외 2% 결제일 할인, 실적·한도 없음(해외겸용)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '해외결제' WHERE c.card_name = 'BC 바로 케이뱅크 히든카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 20, 2500, '유튜브프리미엄·넷플릭스·멜론 정기결제 20%(건당 7천원 이상), 배달앱과 통합 월 5천원'
+FROM cards c JOIN benefit_categories bc ON bc.name = '디지털구독' WHERE c.card_name = '올바른 FLEX 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 2500, '배달의민족·요기요 10%(건당 1만5천원 이상)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '배달' WHERE c.card_name = '올바른 FLEX 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 30, 5000, 'CGV·롯데시네마 30%(건당 1만원 이상), 월 5천원'
+FROM cards c JOIN benefit_categories bc ON bc.name = '영화' WHERE c.card_name = '올바른 FLEX 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 7, 2500, '지하철·버스 7%, 통신과 통합 월 5천원'
+FROM cards c JOIN benefit_categories bc ON bc.name = '교통' WHERE c.card_name = '올바른 FLEX 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 7, 2500, 'SKT·KT·LGU+ 자동납부 7%'
+FROM cards c JOIN benefit_categories bc ON bc.name = '통신' WHERE c.card_name = '올바른 FLEX 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 5, 5000, '쿠팡·G마켓·11번가·티몬·농협몰 5%(건당 2만원 이상), 편의점과 통합 월 5천원'
+FROM cards c JOIN benefit_categories bc ON bc.name = '쇼핑' WHERE c.card_name = '올바른 FLEX 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 2, 100000, '국내외 가맹점 2% 청구할인, 실적 조건 없음, 월 10만원'
+FROM cards c JOIN benefit_categories bc ON bc.name = '국내전체' WHERE c.card_name = '카드의정석2 SUPER';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 15, 2500, '생활(아파트관리비·전기·가스 자동납부) 15%, 영역별 월 5천원(50~100만)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '공과금' WHERE c.card_name = '카드의정석2 ROUTINE';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 15, 2500, '통신(SKT·KT·LG U+·알뜰폰 일부) 통합 월 1회'
+FROM cards c JOIN benefit_categories bc ON bc.name = '통신' WHERE c.card_name = '카드의정석2 ROUTINE';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 30, 5000, '유튜브 프리미엄·넷플릭스·디즈니+·티빙·ChatGPT 30%, 영역별 월 5천원'
+FROM cards c JOIN benefit_categories bc ON bc.name = '디지털구독' WHERE c.card_name = '카드의정석2 ROUTINE';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 4000, '온라인 쇼핑 10%(건당 5만원까지), 월 4천원(30~70만)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '쇼핑' WHERE c.card_name = '카드의정석2 SHOPPING+';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 3000, '오프라인: 백화점·대형마트·슈퍼·편의점 10%, 오프라인 월 6천원'
+FROM cards c JOIN benefit_categories bc ON bc.name = '마트/편의점' WHERE c.card_name = '카드의정석2 SHOPPING+';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 3000, '오프라인: 올리브영·LOHB''s·시코르·다이소 10%'
+FROM cards c JOIN benefit_categories bc ON bc.name = '뷰티/패션' WHERE c.card_name = '카드의정석2 SHOPPING+';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 10000, '아파트관리비 10% 월 5천원 + 도시가스·전기 10% 월 5천원 (자동납부, 건당 2만원 이상)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '공과금' WHERE c.card_name = 'LOCA 365 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 5000, '이동통신 자동납부 10%, 월 5천원, 월 1회'
+FROM cards c JOIN benefit_categories bc ON bc.name = '통신' WHERE c.card_name = 'LOCA 365 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 5000, '배달의민족·요기요·쿠팡이츠 10%, 월 5천원(건당 2만원 이상)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '배달' WHERE c.card_name = 'LOCA 365 카드';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 0.7, NULL, '국내외 모든 가맹점 0.7% 캐시백, 실적·한도 없음'
+FROM cards c JOIN benefit_categories bc ON bc.name = '국내전체' WHERE c.card_name = '디지로카 London';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 1.2, NULL, '국내 가맹점 1.2% 결제일 할인, 실적·한도 없음'
+FROM cards c JOIN benefit_categories bc ON bc.name = '국내전체' WHERE c.card_name = 'LOCA LIKIT 2.0';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 0.8, NULL, '해외 가맹점 2.0%, 실적·한도 없음(해외겸용)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '해외결제' WHERE c.card_name = 'LOCA LIKIT 2.0';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 10000, '주유·충전·정비·세차 10%, 월 1만원(40~80만)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '주유' WHERE c.card_name = '알파벳카드O';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 5, 2500, '정기결제(이동통신·아파트관리비·도시가스) 5%, 월 5천원'
+FROM cards c JOIN benefit_categories bc ON bc.name = '통신' WHERE c.card_name = '알파벳카드O';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 5, 2500, '정기결제 아파트관리비·도시가스 5%'
+FROM cards c JOIN benefit_categories bc ON bc.name = '공과금' WHERE c.card_name = '알파벳카드O';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 10, 10000, '뷰티·헬스·패션 10%, 월 1만원(40~80만)'
+FROM cards c JOIN benefit_categories bc ON bc.name = '뷰티/패션' WHERE c.card_name = '알파벳카드B';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 5, 2500, '카페·편의점·대중교통 5%, 월 5천원'
+FROM cards c JOIN benefit_categories bc ON bc.name = '커피' WHERE c.card_name = '알파벳카드B';
+INSERT INTO card_benefits (card_id, category_id, rate, monthly_limit, description)
+SELECT c.card_id, bc.category_id, 5, 2500, '대중교통 5%'
+FROM cards c JOIN benefit_categories bc ON bc.name = '교통' WHERE c.card_name = '알파벳카드B';
 
 -- 확인: 카드 수, 혜택 수, 한도 없는 5% 이상 혜택(0이어야 함)
 SELECT COUNT(*) AS cards FROM cards;

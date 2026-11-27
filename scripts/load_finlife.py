@@ -48,6 +48,13 @@ DB = dict(host=os.environ.get("MYSQL_HOST", "localhost"),
           database=os.environ.get("MYSQL_DATABASE", "finance_db"), charset="utf8mb4")
 if os.environ.get("MYSQL_UNIX_SOCKET"):
     DB["unix_socket"] = os.environ["MYSQL_UNIX_SOCKET"]
+# TiDB Cloud는 포트 4000에 TLS 접속이 필수다: MYSQL_PORT=4000, MYSQL_SSL=1
+if os.environ.get("MYSQL_PORT"):
+    DB["port"] = int(os.environ["MYSQL_PORT"])
+if os.environ.get("MYSQL_SSL") == "1":
+    import certifi  # requests와 함께 설치되어 있다
+    DB["ssl"] = {"ca": os.environ.get("MYSQL_SSL_CA") or certifi.where()}
+
 
 API_URL = "https://finlife.fss.or.kr/finlifeapi/savingProductsSearch.json"
 TOP_FIN_GRP_NO = "020000"   # 020000 은행 / 030300 저축은행

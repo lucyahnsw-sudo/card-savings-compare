@@ -54,6 +54,12 @@ DB = dict(host=os.environ.get("MYSQL_HOST", "localhost"),
 # Cloud Run + Cloud SQL은 소켓으로 붙는다: MYSQL_UNIX_SOCKET=/cloudsql/프로젝트:리전:인스턴스
 if os.environ.get("MYSQL_UNIX_SOCKET"):
     DB["unix_socket"] = os.environ["MYSQL_UNIX_SOCKET"]
+# TiDB Cloud는 포트 4000에 TLS 접속이 필수다: MYSQL_PORT=4000, MYSQL_SSL=1
+if os.environ.get("MYSQL_PORT"):
+    DB["port"] = int(os.environ["MYSQL_PORT"])
+if os.environ.get("MYSQL_SSL") == "1":
+    import certifi  # requests와 함께 설치되어 있다
+    DB["ssl"] = {"ca": os.environ.get("MYSQL_SSL_CA") or certifi.where()}
 
 # 화면에서 직접 고르지 않는 조건 유형
 HIDDEN_TYPES = ("급여이체", "카드실적", "기타")
@@ -381,16 +387,18 @@ def detail():
                 if not row:
                     return jsonify(error="조합을 찾지 못했어요"), 404
                 combo = shape_combo(row, inp["term"])
+                cur.execute("SELECT base_spending FROM v_user_total WHERE user_id = %s", (user_id,))
+                base_total = int(cur.fetchone()["base_spending"])
 
                 # 카드 혜택: 카테고리별
                 cur.execute("""
                     SELECT bc.name AS category, b.rate, b.monthly_limit, b.description,
-                           CASE WHEN bc.name = '국내전체' THEN %(total)s ELSE IFNULL(s.monthly_amount, 0) END AS spend
+                           CASE WHEN bc.name = '국내전체' THEN %(base_total)s ELSE IFNULL(s.monthly_amount, 0) END AS spend
                     FROM card_benefits b
                     JOIN benefit_categories bc ON bc.category_id = b.category_id
                     LEFT JOIN user_spending s ON s.category_id = b.category_id AND s.user_id = %(user_id)s
                     WHERE b.card_id = %(card_id)s
-                    ORDER BY spend DESC""", dict(total=total, user_id=user_id, card_id=card_id))
+                    ORDER BY spend DESC""", dict(base_total=base_total, user_id=user_id, card_id=card_id))
                 met_min = total >= row["min_spending"]
                 rows_b = cur.fetchall()
                 # 다른 카테고리 혜택률은 '국내전체' 기본률을 뺀 값으로 저장돼 있다(겹침 방지).
