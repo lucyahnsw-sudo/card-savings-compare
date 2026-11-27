@@ -144,7 +144,7 @@ const screens = {
         ${rest.map((c, i) => `<button class="combo" data-detail="${i + 1}"><span class="rank">${i + 2}</span>
           <span class="txt"><span class="t1">${esc(c.card_name)}</span><span class="t2">${esc(c.bank)} ${esc(c.product_name)} · ${c.my_rate}%</span></span>
           <span class="gain">+${won(c.monthly_gain)}원</span></button>`).join('')}</div>` : ''}
-      <p class="note">금융상품한눈에 공시 금리와 카드사 상품설명서 기준의 예상치예요. 실제 혜택은 세부 조건에 따라 달라질 수 있어요. 가입이나 신청은 각 금융사에서 직접 확인해 주세요.</p>
+      <p class="note">금융상품한눈에 공시 금리${state.meta.rates_as_of ? `(${esc(state.meta.rates_as_of)} 기준)` : ''}와 카드사 상품설명서 기준의 예상치예요. 실제 혜택은 세부 조건에 따라 달라질 수 있어요. 가입이나 신청은 각 금융사에서 직접 확인해 주세요.</p>
       <div class="grow"></div><div class="foot"><button class="btn" data-detail="0">1위 조합 자세히 보기</button></div></section>`;
   },
 
@@ -162,6 +162,8 @@ const screens = {
         <div class="line"><span class="l">연회비 ÷ 12</span><span class="r">−${won(c.fee_month)}원</span></div></div>`;
       body = `<div class="box2"><h2>적금 이자 <span>월 ${won(c.interest_month)}원</span></h2>
         <p class="sub">${esc(c.bank)} · 기본 ${c.base_rate}% → 내 금리 ${c.my_rate}% (최고 ${c.max_rate}%) · 만기 세후 이자 ${won(c.interest)}원</p>
+        ${c.max_limit && c.applied_saving < state.saving ? `<p class="warnline">이 적금은 한 달에 ${won(c.max_limit)}원까지만 넣을 수 있어서 ${won(c.applied_saving)}원으로 계산했어요</p>` : ''}
+        ${c.join_member ? `<p class="sub">가입 대상: ${esc(c.join_member)}</p>` : ''}
         ${d.conditions.length ? d.conditions.map(p => `<div class="line ${p.met ? '' : 'off'}"><span class="l"><span><span class="tag ${p.met ? 'ok' : 'no'}">${p.met ? '충족' : '미충족'}</span>${esc(p.type)}</span>
           <small>${esc(p.description || '')}</small></span><span class="r">+${p.bonus_rate}%p</span></div>`).join('')
           : `<p class="sub">이 상품은 우대조건이 아직 정리되지 않아 기본금리로 계산했어요.</p>`}</div>` + cardBox;
@@ -176,7 +178,7 @@ const screens = {
   lowSpend: () => {
     const r = state.result;
     return `<section class="screen">${topBar('결과', 'term')}${cardArt('30만')}
-      ${head('', '지금 지출로는<br>카드 혜택이 크지 않아요', `대부분 전월실적 30만 원부터라<br>월 <b style="color:var(--ink)">${man(r.needed_spending)}</b>을 더 써야 혜택이 시작돼요`)}
+      ${head('', '지금 지출로는<br>카드 혜택이 크지 않아요', `월 <b style="color:var(--ink)">${man(r.needed_spending)}</b>을 더 쓰면<br>실적 조건이 있는 카드 혜택도 받기 시작해요`)}
       ${r.no_min_cards.length ? `<div class="box2"><h2>실적 조건 없는 카드</h2><p class="sub">혜택 − 연회비, 월</p>
         ${r.no_min_cards.map(c => `<div class="line ${c.net < 0 ? 'off' : ''}"><span class="l">${esc(c.card_name)}<small>혜택 ${won(c.card_benefit)} · 연회비 ${c.fee_month ? won(c.fee_month) : '없음'}</small></span>
           <span class="r" style="color:${c.net < 0 ? 'var(--warn)' : 'var(--accent)'}">${c.net >= 0 ? '+' : '−'}${won(Math.abs(c.net))}원</span></div>`).join('')}</div>` : ''}
