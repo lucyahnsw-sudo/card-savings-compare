@@ -474,7 +474,7 @@ def healthz():
 
 
 # ---------------------------------------------------------------- 정적 파일
-STATIC_FILES = {"app.js", "style.css"}
+STATIC_FILES = {"app.js", "style.css", "card-images.js"}
 
 
 @app.get("/")

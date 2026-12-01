@@ -20,3 +20,5 @@ card_images/
 !aistudio/package.json
 !aistudio/tsconfig.json
 aistudio/node_modules/
+aistudio/public/card-images.js
+app/static/card-images.js

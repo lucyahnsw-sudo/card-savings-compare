@@ -281,7 +281,7 @@ app.get("/healthz", (_req, res) => { res.send("ok"); });
 // ---------------------------------------------------------------- 화면 (public/index.html, app.js, style.css)
 const PUBLIC = path.join(process.cwd(), "public");
 app.get("/", (_req, res) => res.sendFile(path.join(PUBLIC, "index.html")));
-app.get(["/app.js", "/style.css"], (req, res) => res.sendFile(path.join(PUBLIC, req.path)));
+app.get(["/app.js", "/style.css", "/card-images.js"], (req, res) => res.sendFile(path.join(PUBLIC, req.path)));
 
 // ---------------------------------------------------------------- 오류 응답 (화면엔 짧게, 자세한 건 로그에만)
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

@@ -36,8 +36,11 @@ const state = {
 const BACK = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`;
 const topBar = (title, back) => `<div class="top">${back ? `<button class="icon-btn" data-go="${back}" aria-label="이전">${BACK}</button>` : ''}<span class="title">${title}</span></div>`;
 const head = (step, title, sub) => `<div class="head">${step ? `<span class="step"><b>${step}</b> / 3</span>` : ''}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>`;
-const cardArt = (label) => `<div class="art" aria-hidden="true">
-  <div class="card" style="left:calc(50% - 84px);top:60px;width:168px;height:108px;transform:rotate(-10deg)"><div class="chipgold"></div></div>
+// 카드 앞면 이미지: public/card-images.js의 CARD_IMAGES[카드 이름]. 없으면 기본 카드 그림
+const cardImg = (name) => (window.CARD_IMAGES || {})[name] || '';
+const cardThumb = (name) => cardImg(name) ? `<img class="card-thumb" src="${cardImg(name)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="card-thumb card-thumb-empty" aria-hidden="true"></span>`;
+const cardArt = (label, name) => `<div class="art" aria-hidden="true">
+  ${cardImg(name) ? `<img class="card-photo" src="${cardImg(name)}" alt="" style="left:calc(50% - 16px);top:60px" onerror="this.remove()">` : `<div class="card" style="left:calc(50% - 84px);top:60px;width:168px;height:108px;transform:rotate(-10deg)"><div class="chipgold"></div></div>`}
   <div class="coin" style="left:calc(50% + 40px);top:140px;width:58px;height:58px">${label || '%'}</div></div>`;
 
 function go(screen) { state.screen = screen; render(); window.scrollTo(0, 0); }
@@ -150,13 +153,13 @@ const screens = {
     const cardNet = best.card_benefit - best.fee_month, sum = Math.max(1, Math.max(0, cardNet) + best.interest_month);
     return `<section class="screen">${topBar('결과', 'term')}
       <p class="hint" style="padding:12px 24px 0">월 지출 ${man(r.total_spending)} · 매달 ${man(r.input.monthly_saving)} · ${r.input.term}개월 <button class="link" data-go="amount">수정</button></p>
-      ${cardArt('1위').replace('class="art"', 'class="art small"').replace(/top:60px/, 'top:24px').replace(/top:140px/, 'top:84px').replace(/top:70px/, 'top:30px')}
+      ${cardArt('1위', best.card_name).replace('class="art"', 'class="art small"').replace(/top:60px/, 'top:24px').replace(/top:140px/, 'top:84px').replace(/top:70px/, 'top:30px')}
       <div class="detail-hero" style="padding-top:0"><span class="lead">한 달에 남는 돈</span><span class="amt" style="color:var(--ink)">${signed(best.monthly_gain)}원</span>
         <span style="font-size:15px;font-weight:600;line-height:1.5">${esc(best.card_name)}<br><span style="color:var(--sub);font-weight:500">+ ${esc(best.product_name)} ${best.my_rate}%</span></span></div>
       <div class="bar" aria-hidden="true"><i style="width:${Math.max(0, cardNet) / sum * 100}%;background:var(--accent)"></i><i style="width:${best.interest_month / sum * 100}%;background:var(--save)"></i></div>
       <div class="legend"><span><b style="background:var(--accent)"></b>카드 ${won(cardNet)}원</span><span><b style="background:var(--save)"></b>적금 ${won(best.interest_month)}원</span></div>
       ${rest.length ? `<div class="box2"><h2>다른 조합 <small style="font-size:12px;font-weight:400;color:var(--mute)">한 달에 남는 돈</small></h2>
-        ${rest.map((c, i) => `<button class="combo" data-detail="${i + 1}"><span class="rank">${i + 2}</span>
+        ${rest.map((c, i) => `<button class="combo" data-detail="${i + 1}"><span class="rank">${i + 2}</span>${cardThumb(c.card_name)}
           <span class="txt"><span class="t1">${esc(c.card_name)}</span><span class="t2">${esc(c.bank)} ${esc(c.product_name)} · ${c.my_rate}%</span></span>
           <span class="gain${c.monthly_gain < 0 ? ' loss' : ''}">${signed(c.monthly_gain)}원</span></button>`).join('')}</div>` : ''}
       <p class="note">금융상품한눈에 공시 금리${state.meta.rates_as_of ? `(${esc(state.meta.rates_as_of)} 기준)` : ''}와 카드사 상품설명서 기준의 예상치예요. 실제 혜택은 세부 조건에 따라 달라질 수 있어요. 가입이나 신청은 각 금융사에서 직접 확인해 주세요.</p>
@@ -185,7 +188,7 @@ const screens = {
           : `<p class="sub">이 상품은 우대조건이 아직 정리되지 않아 기본금리로 계산했어요.</p>`}</div>` + cardBox;
     }
     return `<section class="screen">${topBar('조합 상세', 'results')}
-      <div class="detail-hero"><span class="lead" style="font-size:14px">${esc(c.card_name)} + ${esc(c.product_name)}</span><span class="amt">한 달 ${signed(c.monthly_gain)}원</span></div>
+      <div class="detail-hero">${cardImg(c.card_name) ? `<img class="detail-card" src="${cardImg(c.card_name)}" alt="${esc(c.card_name)} 카드 앞면" onerror="this.remove()">` : ''}<span class="lead" style="font-size:14px">${esc(c.card_name)} + ${esc(c.product_name)}</span><span class="amt">한 달 ${signed(c.monthly_gain)}원</span></div>
       <div class="bar" aria-hidden="true"><i style="width:${Math.max(0, cardNet) / sum * 100}%;background:var(--accent)"></i><i style="width:${c.interest_month / sum * 100}%;background:var(--save)"></i></div>
       <div class="legend"><span><b style="background:var(--accent)"></b>카드 ${won(cardNet)}원</span><span><b style="background:var(--save)"></b>적금 ${won(c.interest_month)}원</span></div>
       ${body}<div style="height:32px"></div></section>`;
