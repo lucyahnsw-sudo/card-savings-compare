@@ -6,10 +6,16 @@
 USE finance_db;
 
 -- 1. 회원별 월 총지출
+-- total_spending: 전월실적 판단용 총지출
+-- base_spending : '어디서나 X%' 혜택이 붙는 지출 (공과금처럼 base_excluded인 카테고리는 뺌)
+-- 이 파일은 09_card_sources.sql(base_excluded 컬럼) 다음에 실행한다
 CREATE OR REPLACE VIEW v_user_total AS
-SELECT user_id, SUM(monthly_amount) AS total_spending
-FROM user_spending
-GROUP BY user_id;
+SELECT s.user_id,
+       SUM(s.monthly_amount) AS total_spending,
+       SUM(CASE WHEN bc.base_excluded THEN 0 ELSE s.monthly_amount END) AS base_spending
+FROM user_spending s
+JOIN benefit_categories bc ON bc.category_id = s.category_id
+GROUP BY s.user_id;
 
 -- 2. 회원 × 카드: 월 카드 혜택액 (실적 미달 0원, 한도 적용, 국내전체는 총지출 기준)
 CREATE OR REPLACE VIEW v_card_benefit AS
@@ -28,8 +34,8 @@ SELECT u.user_id,
            ), 0)
            -- 국내전체 혜택: 총지출 × 혜택률
          + IFNULL((
-             SELECT SUM(LEAST(t.total_spending * b.rate / 100,
-                              IFNULL(b.monthly_limit, t.total_spending * b.rate / 100)))
+             SELECT SUM(LEAST(t.base_spending * b.rate / 100,
+                              IFNULL(b.monthly_limit, t.base_spending * b.rate / 100)))
              FROM card_benefits b
              JOIN benefit_categories bc ON bc.category_id = b.category_id
              WHERE b.card_id = c.card_id AND bc.name = '국내전체'

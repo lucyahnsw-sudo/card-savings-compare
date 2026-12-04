@@ -46,3 +46,33 @@ DB 접속 정보는 저장소 루트의 `.env`(MYSQL_HOST, MYSQL_USER, MYSQL_PAS
 
 월 남는 돈 = 카드 혜택(v_card_benefit) − 연회비 ÷ 12 + 세후 이자 ÷ 기간
 세후 이자는 정액적립 단리 공식, 이자소득세 15.4% 차감. 같은 카드는 결과에 최대 2번까지만 보여준다.
+
+## 배포
+
+수업 방식(TiDB Cloud + Google AI Studio)으로 배포한다: `aistudio/DEPLOY.md`.
+SQL 실행 순서는 `tidb/01_setup_all.sql`에 묶여 있다 (01 → 04 → 03 앞부분 → 06 → 07 → 09 → 02 → 10, 적금을 넣은 뒤 03b).
+아래는 Cloud SQL로 직접 올릴 때의 다른 방법이다.
+
+### (다른 방법) Cloud Run + Cloud SQL for MySQL
+
+1. Cloud SQL에서 MySQL 인스턴스를 만들고 `sql/01`~`10`을 순서대로 실행한다. `08_app_users.sql`의 비밀번호는 바꿔서 실행한다.
+2. 카드 데이터는 `10_cards_official.sql`(카드사 공식 출처 기준)만 넣는다. 카드고릴라를 옮긴 수업용 데이터는 넣지 않는다.
+   값을 고칠 때는 `docs/cards_official.csv`, `docs/card_benefits_official.csv`를 고치고 `python scripts/build_cards_sql.py`로 다시 만든다.
+   아직 못 넣은 카드와 이유는 `docs/cards_pending.csv`에 있다.
+3. DB 비밀번호를 Secret Manager에 `naegeumri-db-pw`로 저장한다.
+4. 저장소 루트에서 배포한다.
+
+```bash
+gcloud run deploy naegeumri --source . --region asia-northeast3 \
+  --add-cloudsql-instances 프로젝트ID:asia-northeast3:인스턴스이름 \
+  --set-env-vars MYSQL_UNIX_SOCKET=/cloudsql/프로젝트ID:asia-northeast3:인스턴스이름,MYSQL_USER=naegeumri_app,MYSQL_DATABASE=finance_db \
+  --set-secrets MYSQL_PASSWORD=naegeumri-db-pw:latest \
+  --allow-unauthenticated
+```
+
+`FLASK_DEBUG`는 넣지 않는다. 요청 수 제한은 서버(인스턴스)마다 따로 세므로, 인스턴스를 여러 대 쓰면 `RATELIMIT_STORAGE_URI`에 Redis 주소를 넣는다.
+
+## 금리 갱신
+
+`scripts/load_finlife.py`를 하루 한 번 `naegeumri_loader` 계정으로 돌린다. 돌린 뒤 "우대조건 원문이 바뀐 상품" 목록이 나오면
+그 상품의 `product_pref_conditions`를 다시 정리하고 `pref_review_needed`를 FALSE로 바꾼다. 그 전까지 그 상품은 결과에서 빠진다.
