@@ -3,9 +3,27 @@
 
 const $app = document.getElementById('app');
 const won = n => Math.round(n).toLocaleString('ko-KR');
+// 부호 붙인 금액: 이득이면 +, 손해면 − (마이너스 기호)
+const signed = n => (Math.round(n) < 0 ? '−' : '+') + Math.abs(Math.round(n)).toLocaleString('ko-KR');
 const man = n => (n % 10000 === 0 ? `${n / 10000}만` : `${(n / 10000).toFixed(1)}만`) + ' 원';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+const svgI = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+// 소비처 라인 아이콘 (이모지 대신)
+const ICON = {'교통': svgI('<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l1.5-4M16 21l-1.5-4"/><circle cx="8.5" cy="14" r=".6"/><circle cx="15.5" cy="14" r=".6"/>'),
+  '통신': svgI('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
+  '커피': svgI('<path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2M11 3v2.5"/>'),
+  '쇼핑': svgI('<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'),
+  '해외결제': svgI('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.3 3.5 5.3 3.5 8.5s-1 6.2-3.5 8.5c-2.5-2.3-3.5-5.3-3.5-8.5s1-6.2 3.5-8.5z"/>'),
+  '배달': svgI('<circle cx="6.5" cy="17" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/><path d="M9 17h6M14 7h3l2.5 7.5M4 13h7l3-6"/>'),
+  '디지털구독': svgI('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l4 2-4 2zM8 20.5h8"/>'),
+  '간편결제': svgI('<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 14.5h3"/>'),
+  '마트/편의점': svgI('<path d="M3 4h2.5l2 11h10.5l2-8H6.5"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>'),
+  '공과금': svgI('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+  '주유': svgI('<path d="M5 20V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v15M3.5 20h12M5 10h9"/><path d="M14 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-2.5-2.5"/>'),
+  '음식점': svgI('<path d="M7 3v8M5 3v4.5a2 2 0 0 0 4 0V3M7 11v10M16.5 21V3c-2 1.5-3 4-3 7h3"/>'),
+  '뷰티/패션': svgI('<path d="M9.5 3h5v5h-5zM8 8h8l1 13H7z"/>'),
+  '영화': svgI('<path d="M4 7.5V6a1.5 1.5 0 0 1 1.5-1.5h13A1.5 1.5 0 0 1 20 6v1.5a2 2 0 0 0 0 4V13a2 2 0 0 0 0 4v1.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V17a2 2 0 0 0 0-4v-1.5a2 2 0 0 0 0-4z"/><path d="M10 4.5v15" stroke-dasharray="2 2"/>')};
 const COND_HELP = {'자동이체':'공과금이나 카드값을 이 통장에서 빠져나가게 할 수 있어요','첫거래':'처음 거래하는 은행이어도 괜찮아요',
   '비대면가입':'앱으로 가입할 수 있어요','마케팅동의':'은행 광고 수신에 동의할 수 있어요','청약보유':'주택청약 통장이 있어요'};
 
@@ -18,9 +36,11 @@ const state = {
 const BACK = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`;
 const topBar = (title, back) => `<div class="top">${back ? `<button class="icon-btn" data-go="${back}" aria-label="이전">${BACK}</button>` : ''}<span class="title">${title}</span></div>`;
 const head = (step, title, sub) => `<div class="head">${step ? `<span class="step"><b>${step}</b> / 3</span>` : ''}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>`;
-const cardArt = (label) => `<div class="art" aria-hidden="true">
-  <div class="blob" style="left:70px;top:70px;width:70px;height:70px"></div>
-  <div class="card" style="left:calc(50% - 84px);top:60px;width:168px;height:108px;transform:rotate(-10deg)"><div class="chipgold"></div></div>
+// 카드 앞면 이미지: public/card-images.js의 CARD_IMAGES[카드 이름]. 없으면 기본 카드 그림
+const cardImg = (name) => (window.CARD_IMAGES || {})[name] || '';
+const cardThumb = (name) => cardImg(name) ? `<img class="card-thumb" src="${cardImg(name)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="card-thumb card-thumb-empty" aria-hidden="true"></span>`;
+const cardArt = (label, name) => `<div class="art" aria-hidden="true">
+  ${cardImg(name) ? `<img class="card-photo" src="${cardImg(name)}" alt="" style="left:calc(50% - 16px);top:60px" onerror="this.remove()">` : `<div class="card" style="left:calc(50% - 84px);top:60px;width:168px;height:108px;transform:rotate(-10deg)"><div class="chipgold"></div></div>`}
   <div class="coin" style="left:calc(50% + 40px);top:140px;width:58px;height:58px">${label || '%'}</div></div>`;
 
 const store = {
@@ -97,7 +117,7 @@ const screens = {
         <div class="home-bar"><span class="logo">${SVG(I.up, 22, 2.2)}내금리</span></div>
         <div class="home-hero"><p>카드 바꾸면 적금 금리가 오른다?</p>
           <h1>내 소비로 받을 수 있는<br><em>진짜 금리</em> 확인하기</h1>
-          <span class="mini" aria-hidden="true">${top1 && top1.image_url ? `<img src="${esc(top1.image_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span><span class="plus" aria-hidden="true">+0.3%p</span></div>
+          <span class="mini" aria-hidden="true">${top1 && (cardImg(top1.card_name) || top1.image_url) ? `<img src="${esc(cardImg(top1.card_name) || top1.image_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span><span class="plus" aria-hidden="true">+0.3%p</span></div>
       </div>
       <div class="calc-card">
         <div class="calc-tabs" role="tablist"><button role="tab" aria-selected="true">카드+적금</button></div>
@@ -116,7 +136,7 @@ const screens = {
           <span class="g">월 ${won(top1.monthly_gain)}원</span></button>`
         : `<div class="empty">아직 계산한 내역이 없어요</div>`}</div>
       ${combos.length ? `<div class="h-sec"><h2>내 조건 추천 조합 <button data-act="openLast">전체보기</button></h2>
-        <div class="hscroll">${combos.map(c => `<button class="rec" data-act="openLast" data-idx="${c.idx}"><span class="im">${cardPic(c.image_url, 96, 60, c.card_name)}</span>
+        <div class="hscroll">${combos.map(c => `<button class="rec" data-act="openLast" data-idx="${c.idx}"><span class="im">${cardPic(cardImg(c.card_name) || c.image_url, 96, 60, c.card_name)}</span>
           <span class="tx"><small>${esc(c.card_name)}</small><small>+ ${esc(c.product_name)}</small><b>월 ${won(c.monthly_gain)}원</b></span></button>`).join('')}</div></div>` : ''}
       ${tabbar('home')}</section>`;
   },
@@ -141,7 +161,7 @@ const screens = {
     const cats = state.meta.categories;
     return `<section class="screen">${topBar('정보 입력', 'intro')}
       ${head(1, '한 달에 어디에 돈을 쓰나요?', '자주 쓰는 곳을 모두 골라 주세요')}
-      <div class="chips">${cats.map(c => `<button class="chip" data-pick="${c.id}" aria-pressed="${state.picked.includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>
+      <div class="chips">${cats.map(c => `<button class="chip" data-pick="${c.id}" aria-pressed="${state.picked.includes(c.id)}"><span class="ico">${ICON[c.name] || ''}</span>${esc(c.name)}</button>`).join('')}</div>
       <div class="grow"></div><div class="foot"><button class="btn" data-go="amount" ${state.picked.length ? '' : 'disabled'}>${state.picked.length ? `${state.picked.length}곳 고름 · 다음` : '다음'}</button></div></section>`;
   },
 
@@ -150,7 +170,7 @@ const screens = {
     const total = totalSpend();
     return `<section class="screen">${topBar('정보 입력', 'pick')}
       ${head(1, '한 달에 얼마 쓰나요?', '대략적인 금액이면 충분해요')}
-      <div class="fields">${cats.map(c => `<div class="field"><label for="amt-${c.id}">${esc(c.name)}</label>
+      <div class="fields">${cats.map(c => `<div class="field"><label for="amt-${c.id}"><span class="ico">${ICON[c.name] || ''}</span>${esc(c.name)}</label>
         <input id="amt-${c.id}" data-amt="${c.id}" inputmode="numeric" placeholder="0" value="${state.spending[c.id] ? won(state.spending[c.id]) : ''}"><span class="unit">원</span></div>`).join('')}
         <div class="total"><span>월 합계</span><b id="sum">${won(total)}원</b></div>
         ${state.amountError ? `<span class="err" role="alert">${state.amountError}</span>` : ''}</div>
@@ -193,17 +213,17 @@ const screens = {
     const cardNet = best.card_benefit - best.fee_month, sum = Math.max(1, Math.max(0, cardNet) + best.interest_month);
     return `<section class="screen">${topBar('결과', 'term').replace('</div>', `<button class="icon-btn right" data-go="home" aria-label="홈으로">${SVG(I.home)}</button></div>`)}
       <p class="hint" style="padding:12px 24px 0">월 지출 ${man(r.total_spending)} · 매달 ${man(r.input.monthly_saving)} · ${r.input.term}개월 <button class="link" data-go="amount">수정</button></p>
-      <button class="best-card" data-detail="0">${cardPic(best.image_url, 112, 70, best.card_name + ' 카드')}
+      <button class="best-card" data-detail="0">${cardPic(cardImg(best.card_name) || best.image_url, 112, 70, best.card_name + ' 카드')}
         <span class="tx"><span class="rk">1위</span><span class="nm">${esc(best.card_name)}<small>+ ${esc(best.bank)} ${esc(best.product_name)} ${best.my_rate}%</small></span>
-        <span class="amt">월 +${won(best.monthly_gain)}원</span></span></button>
-      <div class="bar" aria-hidden="true"><i style="width:${Math.max(0, cardNet) / sum * 100}%;background:var(--accent)"></i><i style="width:${best.interest_month / sum * 100}%;background:var(--orange)"></i></div>
-      <div class="legend"><span><b style="background:var(--accent)"></b>카드 ${won(cardNet)}원</span><span><b style="background:var(--orange)"></b>적금 ${won(best.interest_month)}원</span></div>
+        <span class="amt">월 ${signed(best.monthly_gain)}원</span></span></button>
+      <div class="bar" aria-hidden="true"><i style="width:${Math.max(0, cardNet) / sum * 100}%;background:var(--accent)"></i><i style="width:${best.interest_month / sum * 100}%;background:var(--save)"></i></div>
+      <div class="legend"><span><b style="background:var(--accent)"></b>카드 ${won(cardNet)}원</span><span><b style="background:var(--save)"></b>적금 ${won(best.interest_month)}원</span></div>
       ${rest.length ? `<div class="box2"><h2>다른 조합 <small style="font-size:12px;font-weight:400;color:var(--mute)">한 달에 남는 돈</small></h2>
-        ${rest.slice(0, state.showAll ? rest.length : 4).map((c, i) => `<button class="combo" data-detail="${i + 1}"><span class="rank">${i + 2}</span>${cardPic(c.image_url, 48, 30)}
+        ${rest.slice(0, state.showAll ? rest.length : 4).map((c, i) => `<button class="combo" data-detail="${i + 1}"><span class="rank">${i + 2}</span>${cardPic(cardImg(c.card_name) || c.image_url, 48, 30)}
           <span class="txt"><span class="t1">${esc(c.card_name)}</span><span class="t2">${esc(c.bank)} ${esc(c.product_name)} · ${c.my_rate}%</span></span>
-          <span class="gain">+${won(c.monthly_gain)}원</span></button>`).join('')}
+          <span class="gain${c.monthly_gain < 0 ? ' loss' : ''}">${signed(c.monthly_gain)}원</span></button>`).join('')}
         ${!state.showAll && rest.length > 4 ? `<button class="link" data-act="showAll" style="padding-top:12px">${rest.length - 4}개 더 보기</button>` : ''}</div>` : ''}
-      <p class="note">금융상품한눈에 공시 금리와 카드사 상품설명서 기준의 예상치예요. 실제 혜택은 세부 조건에 따라 달라질 수 있어요. 가입이나 신청은 각 금융사에서 직접 확인해 주세요.</p>
+      <p class="note">금융상품한눈에 공시 금리${state.meta.rates_as_of ? `(${esc(state.meta.rates_as_of)} 기준)` : ''}와 카드사 상품설명서 기준의 예상치예요. 실제 혜택은 세부 조건에 따라 달라질 수 있어요. 가입이나 신청은 각 금융사에서 직접 확인해 주세요.</p>
       <div class="grow"></div><div class="foot"><button class="btn" data-detail="0">1위 조합 자세히 보기</button><button class="btn ghost" data-go="home">홈으로 가기</button></div></section>`;
   },
 
@@ -216,26 +236,29 @@ const screens = {
       const cardBox = `<div class="box2"><h2>카드 혜택 <span>${won(cardNet)}원</span></h2>
         <p class="sub">${esc(c.card_company)} · 전월실적 ${c.min_spending ? man(c.min_spending) : '없음'} · 연회비 월 ${won(c.fee_month)}원</p>
         ${d.met_min_spending ? '' : `<p class="warnline">월 지출이 전월실적보다 적어서 혜택이 0원이에요</p>`}
-        ${d.benefits.map(b => `<div class="line ${b.amount ? '' : 'off'}"><span class="l">${esc(b.category)} ${b.rate}%<small>${esc(b.description || '')}${b.limit ? ` · 월 한도 ${won(b.limit)}원` : ''}</small></span>
+        ${d.benefits.map(b => `<div class="line ${b.amount ? '' : 'off'}"><span class="l">${esc(b.category === '국내전체' ? '어디서나' : b.category)} ${b.rate}%<small>${esc(b.description || '')}${b.limit ? ` · 월 한도 ${won(b.limit)}원` : ''}</small></span>
           <span class="r">${b.amount ? `+${won(b.amount)}원` : (b.spend ? '0원' : '지출 없음')}</span></div>`).join('')}
+        ${d.base_rate ? `<p class="sub">업종 혜택률에는 어디서나 받는 ${d.base_rate}%가 포함돼 있어요. 겹치지 않게 나눠서 계산했어요.</p>` : ''}
         <div class="line"><span class="l">연회비 ÷ 12</span><span class="r">−${won(c.fee_month)}원</span></div></div>`;
       body = `<div class="box2"><h2>적금 이자 <span>월 ${won(c.interest_month)}원</span></h2>
         <p class="sub">${esc(c.bank)} · 기본 ${c.base_rate}% → 내 금리 ${c.my_rate}% (최고 ${c.max_rate}%) · 만기 세후 이자 ${won(c.interest)}원</p>
+        ${c.max_limit && c.applied_saving < state.saving ? `<p class="warnline">이 적금은 한 달에 ${won(c.max_limit)}원까지만 넣을 수 있어서 ${won(c.applied_saving)}원으로 계산했어요</p>` : ''}
+        ${c.join_member ? `<p class="sub">가입 대상: ${esc(c.join_member)}</p>` : ''}
         ${d.conditions.length ? d.conditions.map(p => `<div class="line ${p.met ? '' : 'off'}"><span class="l"><span><span class="tag ${p.met ? 'ok' : 'no'}">${p.met ? '충족' : '미충족'}</span>${esc(p.type)}</span>
           <small>${esc(p.description || '')}</small></span><span class="r">+${p.bonus_rate}%p</span></div>`).join('')
           : `<p class="sub">이 상품은 우대조건이 아직 정리되지 않아 기본금리로 계산했어요.</p>`}</div>` + cardBox;
     }
     return `<section class="screen">${topBar('조합 상세', 'results')}
-      <div class="detail-hero"><span class="lead" style="font-size:14px">${esc(c.card_name)} + ${esc(c.product_name)}</span><span class="amt">한 달 +${won(c.monthly_gain)}원</span></div>
-      <div class="bar" aria-hidden="true"><i style="width:${Math.max(0, cardNet) / sum * 100}%;background:var(--accent)"></i><i style="width:${c.interest_month / sum * 100}%;background:var(--orange)"></i></div>
-      <div class="legend"><span><b style="background:var(--accent)"></b>카드 ${won(cardNet)}원</span><span><b style="background:var(--orange)"></b>적금 ${won(c.interest_month)}원</span></div>
+      <div class="detail-hero">${cardImg(c.card_name) ? `<img class="detail-card" src="${cardImg(c.card_name)}" alt="${esc(c.card_name)} 카드 앞면" onerror="this.remove()">` : ''}<span class="lead" style="font-size:14px">${esc(c.card_name)} + ${esc(c.product_name)}</span><span class="amt">한 달 ${signed(c.monthly_gain)}원</span></div>
+      <div class="bar" aria-hidden="true"><i style="width:${Math.max(0, cardNet) / sum * 100}%;background:var(--accent)"></i><i style="width:${c.interest_month / sum * 100}%;background:var(--save)"></i></div>
+      <div class="legend"><span><b style="background:var(--accent)"></b>카드 ${won(cardNet)}원</span><span><b style="background:var(--save)"></b>적금 ${won(c.interest_month)}원</span></div>
       ${body}<div style="height:32px"></div></section>`;
   },
 
   lowSpend: () => {
     const r = state.result;
-    return `<section class="screen">${topBar('결과', 'term').replace('</div>', `<button class="icon-btn right" data-go="home" aria-label="홈으로">${SVG(I.home)}</button></div>`)}${cardArt('30만')}
-      ${head('', '지금 지출로는<br>카드 혜택이 크지 않아요', `대부분 전월실적 30만 원부터라<br>월 <b style="color:var(--ink)">${man(r.needed_spending)}</b>을 더 써야 혜택이 시작돼요`)}
+    return `<section class="screen">${topBar('결과', 'term')}${cardArt('30만')}
+      ${head('', '지금 지출로는<br>카드 혜택이 크지 않아요', `월 <b style="color:var(--ink)">${man(r.needed_spending)}</b>을 더 쓰면<br>실적 조건이 있는 카드 혜택도 받기 시작해요`)}
       ${r.no_min_cards.length ? `<div class="box2"><h2>실적 조건 없는 카드</h2><p class="sub">혜택 − 연회비, 월</p>
         ${r.no_min_cards.map(c => `<div class="line ${c.net < 0 ? 'off' : ''}"><span class="l">${esc(c.card_name)}<small>혜택 ${won(c.card_benefit)} · 연회비 ${c.fee_month ? won(c.fee_month) : '없음'}</small></span>
           <span class="r" style="color:${c.net < 0 ? 'var(--warn)' : 'var(--accent)'}">${c.net >= 0 ? '+' : '−'}${won(Math.abs(c.net))}원</span></div>`).join('')}</div>` : ''}

@@ -1,0 +1,7 @@
+.git
+.env
+*.pdf
+docs
+sql
+scripts
+__pycache__

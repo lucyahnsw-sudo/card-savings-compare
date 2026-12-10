@@ -1,5 +1,5 @@
 """
-sql/07_queries.sql 의 쿼리를 내 DB(finance_db)에서 하나씩 실행하고,
+sql/11_queries.sql 의 쿼리를 내 DB(finance_db)에서 하나씩 실행하고,
 쿼리마다 '질문 + SQL + 실행 결과 표'를 PNG 한 장으로 저장한다.
 
 실행 (저장소 폴더에서)
@@ -21,7 +21,7 @@ import pymysql
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-SQL_FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "sql" / "07_queries.sql"
+SQL_FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "sql" / "11_queries.sql"
 OUT = ROOT / "results"
 MAX_ROWS = 30  # 이보다 많으면 앞부분만 그리고 '외 N행' 표시
 

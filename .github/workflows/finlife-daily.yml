@@ -1,0 +1,30 @@
+# 매일 아침 금융상품한눈에 적금 금리를 받아 TiDB에 넣는다 (scripts/load_finlife.py)
+# 저장소 Settings → Secrets and variables → Actions 에 아래 값을 넣어야 돈다:
+#   FINLIFE_API_KEY, TIDB_HOST, TIDB_USER, TIDB_PASSWORD
+name: 적금 금리 수집
+
+on:
+  schedule:
+    - cron: "17 21 * * *"      # 매일 06:17 (한국 시간)
+  workflow_dispatch:            # Actions 탭에서 손으로도 돌릴 수 있게
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: 금리 받아서 TiDB에 넣기
+        env:
+          FINLIFE_API_KEY: ${{ secrets.FINLIFE_API_KEY }}
+          MYSQL_HOST: ${{ secrets.TIDB_HOST }}
+          MYSQL_PORT: "4000"
+          MYSQL_USER: ${{ secrets.TIDB_USER }}
+          MYSQL_PASSWORD: ${{ secrets.TIDB_PASSWORD }}
+          MYSQL_DATABASE: finance_db
+          MYSQL_SSL: "1"
+        run: python scripts/load_finlife.py

@@ -1,7 +1,14 @@
 """
 금융상품한눈에 Open API → finance_db 적금 데이터 넣기
 
-채우는 테이블: fin_companies(은행), deposit_products, rate_options
+채우는 테이블: fin_companies(은행), deposit_products, rate_options, rate_history
+
+매일 한 번 돌리면 (서버라면 Cloud Run 작업 + Cloud Scheduler)
+    - 금리가 최신으로 바뀌고, rate_history에 그날 금리가 쌓인다 (화면의 '금리 기준일')
+    - 이번 응답에 없는 상품은 판매 종료로 보고 is_active = FALSE
+    - 월 납입한도(max_limit), 가입 대상(join_member)을 같이 받는다
+    - 우대조건 원문(spcl_cnd)이 바뀐 상품은 pref_review_needed = TRUE로 표시하고 목록을 출력한다.
+      손으로 쪼갠 product_pref_conditions가 옛 조건이라서, 다시 정리할 때까지 결과에서 빠진다.
 
 준비
     pip install requests pymysql
@@ -16,6 +23,7 @@
 import json
 import os
 import sys
+from datetime import date
 from pathlib import Path
 
 import pymysql
@@ -37,7 +45,16 @@ API_KEY = os.environ.get("FINLIFE_API_KEY", "")
 DB = dict(host=os.environ.get("MYSQL_HOST", "localhost"),
           user=os.environ.get("MYSQL_USER", "root"),
           password=os.environ.get("MYSQL_PASSWORD", ""),
-          database="finance_db", charset="utf8mb4")
+          database=os.environ.get("MYSQL_DATABASE", "finance_db"), charset="utf8mb4")
+if os.environ.get("MYSQL_UNIX_SOCKET"):
+    DB["unix_socket"] = os.environ["MYSQL_UNIX_SOCKET"]
+# TiDB Cloud는 포트 4000에 TLS 접속이 필수다: MYSQL_PORT=4000, MYSQL_SSL=1
+if os.environ.get("MYSQL_PORT"):
+    DB["port"] = int(os.environ["MYSQL_PORT"])
+if os.environ.get("MYSQL_SSL") == "1":
+    import certifi  # requests와 함께 설치되어 있다
+    DB["ssl"] = {"ca": os.environ.get("MYSQL_SSL_CA") or certifi.where()}
+
 
 API_URL = "https://finlife.fss.or.kr/finlifeapi/savingProductsSearch.json"
 TOP_FIN_GRP_NO = "020000"   # 020000 은행 / 030300 저축은행
@@ -97,18 +114,42 @@ def main():
         company_id[b["fin_co_no"]] = cur.lastrowid
 
     # 2) 상품: (company_id, fin_prdt_cd) UNIQUE 기준으로 넣거나 갱신
+    today = date.today()
+    cur.execute("SELECT company_id, fin_prdt_cd, pref_text FROM deposit_products")
+    old_pref = {(r[0], r[1]): r[2] for r in cur.fetchall()}
+    changed = []
     product_id = {}
     for b in base_list:
+        cid = company_id[b["fin_co_no"]]
+        pref = (b.get("spcl_cnd") or "")[:300]
+        before = old_pref.get((cid, b["fin_prdt_cd"]))
+        review = before is not None and before.strip() != pref.strip()
+        if review:
+            changed.append(f'{b["kor_co_nm"]} {b["fin_prdt_nm"]}')
         cur.execute(
             """INSERT INTO deposit_products
-                   (company_id, fin_prdt_cd, product_name, product_type, pref_text)
-               VALUES (%s, %s, %s, '적금', %s)
+                   (company_id, fin_prdt_cd, product_name, product_type, pref_text,
+                    max_limit, join_member, dcls_month, last_seen_on, is_active)
+               VALUES (%s, %s, %s, '적금', %s, %s, %s, %s, %s, TRUE)
                ON DUPLICATE KEY UPDATE product_name = VALUES(product_name),
-                                       pref_text = VALUES(pref_text),
+                                       pref_text    = VALUES(pref_text),
+                                       max_limit    = VALUES(max_limit),
+                                       join_member  = VALUES(join_member),
+                                       dcls_month   = VALUES(dcls_month),
+                                       last_seen_on = VALUES(last_seen_on),
+                                       is_active    = TRUE,
+                                       pref_review_needed = pref_review_needed OR %s,
                                        product_id = LAST_INSERT_ID(product_id)""",
-            (company_id[b["fin_co_no"]], b["fin_prdt_cd"], b["fin_prdt_nm"],
-             (b.get("spcl_cnd") or "")[:300]))
+            (cid, b["fin_prdt_cd"], b["fin_prdt_nm"], pref,
+             int(b["max_limit"]) if b.get("max_limit") else None,
+             (b.get("join_member") or "")[:300] or None,
+             b.get("dcls_month"), today, review))
         product_id[(b["fin_co_no"], b["fin_prdt_cd"])] = cur.lastrowid
+
+    # 이번 응답에 없는 상품 = 판매 종료. 지우지 않고 화면에서만 뺀다 (rate_history는 남김)
+    cur.execute("""UPDATE deposit_products SET is_active = FALSE
+                   WHERE product_type = '적금' AND (last_seen_on IS NULL OR last_seen_on < %s)""", (today,))
+    ended = cur.rowcount
 
     # 3) 금리옵션: 기간 · 적립방식 · 단리/복리마다 한 줄
     skipped = 0
@@ -128,10 +169,20 @@ def main():
                ON DUPLICATE KEY UPDATE base_rate = VALUES(base_rate),
                                        max_rate  = VALUES(max_rate)""",
             (pid, int(o["save_trm"]), rsrv, intr, base_rate, max(max_rate, base_rate)))
+        cur.execute(
+            """INSERT INTO rate_history (option_id, collected_on, base_rate, max_rate)
+               SELECT option_id, %s, base_rate, max_rate FROM rate_options
+               WHERE product_id = %s AND save_term = %s AND rsrv_type = %s AND intr_rate_type = %s
+               ON DUPLICATE KEY UPDATE base_rate = VALUES(base_rate), max_rate = VALUES(max_rate)""",
+            (today, pid, int(o["save_trm"]), rsrv, intr))
 
     conn.commit()
     print(f"완료: 은행 {len(set(company_id))}곳, 상품 {len(product_id)}개 반영 "
-          f"(건너뛴 옵션 {skipped}개)")
+          f"(건너뛴 옵션 {skipped}개, 판매 종료 처리 {ended}개)")
+    if changed:
+        print(f"\n우대조건 원문이 바뀐 상품 {len(changed)}개. product_pref_conditions를 다시 정리해 주세요:")
+        for name in changed:
+            print("  -", name)
     conn.close()
 
 
