@@ -151,7 +151,7 @@ def insert_guest(cur, inp):
 # ---------------------------------------------------------------- 결과 목록
 RANK_SQL = """
 SELECT c.card_id, c.card_name, c.card_type, c.annual_fee, c.min_spending,
-       cc.name AS card_company,
+       cc.name AS card_company, {image_col} AS image_url,
        o.option_id, o.save_term, o.intr_rate_type, o.base_rate, o.max_rate,
        dp.product_id, dp.product_name, bank.name AS bank,
        r.my_rate, cb.card_benefit,
@@ -169,13 +169,26 @@ WHERE r.user_id = %(user_id)s
 """
 
 
+_image_col = None
+
+
+def image_col(cur):
+    """sql/06_card_images.sql을 실행했으면 c.image_url, 아니면 NULL"""
+    global _image_col
+    if _image_col is None:
+        cur.execute("SELECT COUNT(*) AS n FROM information_schema.columns "
+                    "WHERE table_schema = DATABASE() AND table_name = 'cards' AND column_name = 'image_url'")
+        _image_col = "c.image_url" if cur.fetchone()["n"] else "NULL"
+    return _image_col
+
+
 def shape_combo(row, term):
     fee_month = row["annual_fee"] / 12
     interest = float(row["interest"])
     card_benefit = float(row["card_benefit"])
     return dict(
         card_id=row["card_id"], card_name=row["card_name"], card_company=row["card_company"],
-        card_type=row["card_type"], annual_fee=row["annual_fee"], min_spending=row["min_spending"],
+        card_type=row["card_type"], image_url=row.get("image_url"), annual_fee=row["annual_fee"], min_spending=row["min_spending"],
         option_id=row["option_id"], product_id=row["product_id"], product_name=row["product_name"],
         bank=row["bank"], term=row["save_term"], intr_rate_type=row["intr_rate_type"],
         base_rate=num(row["base_rate"]), max_rate=num(row["max_rate"]), my_rate=num(row["my_rate"]),
@@ -199,7 +212,7 @@ def calc():
                 user_id = insert_guest(cur, inp)
                 total = sum(inp["spending"].values())
 
-                cur.execute(RANK_SQL, dict(user_id=user_id, term=inp["term"], saving=inp["saving"]))
+                cur.execute(RANK_SQL.replace("{image_col}", image_col(cur)), dict(user_id=user_id, term=inp["term"], saving=inp["saving"]))
                 rows = [shape_combo(r, inp["term"]) for r in cur.fetchall()]
 
                 # 실적을 채우는 카드 비율
@@ -270,7 +283,7 @@ def detail():
                 user_id = insert_guest(cur, inp)
                 total = sum(inp["spending"].values())
 
-                cur.execute(RANK_SQL + " AND r.card_id = %(card_id)s AND r.option_id = %(option_id)s",
+                cur.execute(RANK_SQL.replace("{image_col}", image_col(cur)) + " AND r.card_id = %(card_id)s AND r.option_id = %(option_id)s",
                             dict(user_id=user_id, term=inp["term"], saving=inp["saving"],
                                  card_id=card_id, option_id=option_id))
                 row = cur.fetchone()
