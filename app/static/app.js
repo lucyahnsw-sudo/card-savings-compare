@@ -43,6 +43,27 @@ const cardArt = (label, name) => `<div class="art" aria-hidden="true">
   ${cardImg(name) ? `<img class="card-photo" src="${cardImg(name)}" alt="" style="left:calc(50% - 16px);top:60px" onerror="this.remove()">` : `<div class="card" style="left:calc(50% - 84px);top:60px;width:168px;height:108px;transform:rotate(-10deg)"><div class="chipgold"></div></div>`}
   <div class="coin" style="left:calc(50% + 40px);top:140px;width:58px;height:58px">${label || '%'}</div></div>`;
 
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const SVG = (d, w = 22, sw = 2) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
+  bars: '<path d="M6 20V10M12 20V4M18 20v-7"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h2M13 11h2M9 15h2M13 15h2"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+  up: '<path d="M5 17l5-5 3 3 6-7"/><path d="M15 8h4v4"/>',
+};
+const cardPic = (url, w, h, alt = '') => url
+  ? `<img class="cardimg" src="${esc(url)}" alt="${esc(alt)}" width="${w}" height="${h}" style="width:${w}px;height:${h}px" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;cardph&quot; style=&quot;width:${w}px;height:${h}px&quot;></span>'">`
+  : `<span class="cardph" style="width:${w}px;height:${h}px" aria-hidden="true"></span>`;
+const tabbar = cur => `<nav class="tabbar" aria-label="하단 메뉴">
+  <button data-go="home" ${cur === 'home' ? 'aria-current="page"' : ''}>${SVG(I.home)}홈</button>
+  <button data-go="results" ${cur === 'results' ? 'aria-current="page"' : ''} ${state.result && state.result.combos && state.result.combos.length ? '' : 'disabled'}>${SVG(I.bars)}내 조합</button>
+  <button data-act="startCalc">${SVG(I.calc)}계산</button></nav>`;
+
 function go(screen) { state.screen = screen; render(); window.scrollTo(0, 0); }
 
 // ---------------------------------------------------------------- API
@@ -64,6 +85,8 @@ async function runCalc() {
   try {
     const [r] = await Promise.all([api('/api/calc', payload()), new Promise(ok => setTimeout(ok, 700))]);
     state.result = r;
+    if (r.combos && r.combos.length) store.set('last', {at: Date.now(), input: payload(), picked: state.picked, spending: state.spending,
+      bank: state.bank, conditions: state.conditions, result: r});
     go(r.status === 'no_result' ? 'noResult' : r.status === 'low_spend' ? 'lowSpend' : 'results');
   } catch (e) {
     state.error = e.message; go('fail');
@@ -79,7 +102,44 @@ async function openDetail(i) {
 
 // ---------------------------------------------------------------- 화면
 const screens = {
-  splash: () => `<section class="screen splash"><div class="logo">내금리</div><p>카드와 적금, 한 번에 계산</p></section>`,
+  splash: () => `<section class="screen splash" id="splash"><h1>최고금리 말고<br>내가 받을<br>진짜 금리</h1>
+    <div class="pc o" aria-hidden="true"></div><div class="pc w" aria-hidden="true"><i></i><div><span>내 금리</span><b>4.25%</b></div></div>
+    <div class="pill" aria-hidden="true">+0.3%p</div><div class="name">내금리</div></section>`,
+
+  home: () => {
+    const last = store.get('last'), seen = new Set();
+    const combos = last ? last.result.combos.map((c, i) => ({...c, idx: i})).filter(c => !seen.has(c.card_id) && seen.add(c.card_id)).slice(0, 5) : [];
+    const sp = last ? last.result.total_spending : 0;
+    const d = last ? new Date(last.at) : null;
+    const top1 = combos[0];
+    return `<section class="screen home">
+      <div class="home-top">
+        <div class="home-bar"><span class="logo">${SVG(I.up, 22, 2.2)}내금리</span></div>
+        <div class="home-hero"><p>카드 바꾸면 적금 금리가 오른다?</p>
+          <h1>내 소비로 받을 수 있는<br><em>진짜 금리</em> 확인하기</h1>
+          <span class="mini" aria-hidden="true">${top1 && (cardImg(top1.card_name) || top1.image_url) ? `<img src="${esc(cardImg(top1.card_name) || top1.image_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span><span class="plus" aria-hidden="true">+0.3%p</span></div>
+      </div>
+      <div class="calc-card">
+        <div class="calc-tabs" role="tablist"><button role="tab" aria-selected="true">카드+적금</button></div>
+        <div class="calc-body">
+          <button class="cell" data-act="startCalc"><span>한 달 카드 소비</span><b>${last ? man(sp) : '입력하기'}</b></button>
+          <div class="calc-row">
+            <button class="cell v" data-act="startCalc"><span>월 납입</span><b>${last ? man(last.input.monthly_saving) : '-'}</b></button>
+            <button class="cell v" data-act="startCalc"><span>기간</span><b>${last ? last.input.term + '개월' : '-'}</b></button>
+          </div>
+          <button class="btn" data-act="startCalc">${SVG(I.search, 18, 2.2)}내 금리 계산하기</button>
+        </div>
+      </div>
+      <div class="h-sec"><h2>최근 계산 내역</h2>
+        ${last ? `<button class="recent" data-act="openLast"><span class="ic" style="color:var(--accent-ink)">${SVG(I.clock, 18)}</span>
+          <span class="tx"><b>월 ${man(sp)} · ${last.input.term}개월</b><small>${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')} · 조합 ${last.result.combos.length}개</small></span>
+          <span class="g">월 ${won(top1.monthly_gain)}원</span></button>`
+        : `<div class="empty">아직 계산한 내역이 없어요</div>`}</div>
+      ${combos.length ? `<div class="h-sec"><h2>내 조건 추천 조합 <button data-act="openLast">전체보기</button></h2>
+        <div class="hscroll">${combos.map(c => `<button class="rec" data-act="openLast" data-idx="${c.idx}"><span class="im">${cardPic(cardImg(c.card_name) || c.image_url, 96, 60, c.card_name)}</span>
+          <span class="tx"><small>${esc(c.card_name)}</small><small>+ ${esc(c.product_name)}</small><b>월 ${won(c.monthly_gain)}원</b></span></button>`).join('')}</div></div>` : ''}
+      ${tabbar('home')}</section>`;
+  },
 
   onboard: () => {
     const slides = [
@@ -101,7 +161,7 @@ const screens = {
     const cats = state.meta.categories;
     return `<section class="screen">${topBar('정보 입력', 'intro')}
       ${head(1, '한 달에 어디에 돈을 쓰나요?', '자주 쓰는 곳을 모두 골라 주세요')}
-      <div class="chips">${cats.map(c => `<button class="chip" data-pick="${c.id}" aria-pressed="${state.picked.includes(c.id)}"><span class="ico">${ICON[c.name] || '•'}</span>${esc(c.name)}</button>`).join('')}</div>
+      <div class="chips">${cats.map(c => `<button class="chip" data-pick="${c.id}" aria-pressed="${state.picked.includes(c.id)}"><span class="ico">${ICON[c.name] || ''}</span>${esc(c.name)}</button>`).join('')}</div>
       <div class="grow"></div><div class="foot"><button class="btn" data-go="amount" ${state.picked.length ? '' : 'disabled'}>${state.picked.length ? `${state.picked.length}곳 고름 · 다음` : '다음'}</button></div></section>`;
   },
 
@@ -151,19 +211,20 @@ const screens = {
   results: () => {
     const r = state.result, [best, ...rest] = r.combos;
     const cardNet = best.card_benefit - best.fee_month, sum = Math.max(1, Math.max(0, cardNet) + best.interest_month);
-    return `<section class="screen">${topBar('결과', 'term')}
+    return `<section class="screen">${topBar('결과', 'term').replace('</div>', `<button class="icon-btn right" data-go="home" aria-label="홈으로">${SVG(I.home)}</button></div>`)}
       <p class="hint" style="padding:12px 24px 0">월 지출 ${man(r.total_spending)} · 매달 ${man(r.input.monthly_saving)} · ${r.input.term}개월 <button class="link" data-go="amount">수정</button></p>
-      ${cardArt('1위', best.card_name).replace('class="art"', 'class="art small"').replace(/top:60px/, 'top:24px').replace(/top:140px/, 'top:84px').replace(/top:70px/, 'top:30px')}
-      <div class="detail-hero" style="padding-top:0"><span class="lead">한 달에 남는 돈</span><span class="amt" style="color:var(--ink)">${signed(best.monthly_gain)}원</span>
-        <span style="font-size:15px;font-weight:600;line-height:1.5">${esc(best.card_name)}<br><span style="color:var(--sub);font-weight:500">+ ${esc(best.product_name)} ${best.my_rate}%</span></span></div>
+      <button class="best-card" data-detail="0">${cardPic(cardImg(best.card_name) || best.image_url, 112, 70, best.card_name + ' 카드')}
+        <span class="tx"><span class="rk">1위</span><span class="nm">${esc(best.card_name)}<small>+ ${esc(best.bank)} ${esc(best.product_name)} ${best.my_rate}%</small></span>
+        <span class="amt">월 ${signed(best.monthly_gain)}원</span></span></button>
       <div class="bar" aria-hidden="true"><i style="width:${Math.max(0, cardNet) / sum * 100}%;background:var(--accent)"></i><i style="width:${best.interest_month / sum * 100}%;background:var(--save)"></i></div>
       <div class="legend"><span><b style="background:var(--accent)"></b>카드 ${won(cardNet)}원</span><span><b style="background:var(--save)"></b>적금 ${won(best.interest_month)}원</span></div>
       ${rest.length ? `<div class="box2"><h2>다른 조합 <small style="font-size:12px;font-weight:400;color:var(--mute)">한 달에 남는 돈</small></h2>
-        ${rest.map((c, i) => `<button class="combo" data-detail="${i + 1}"><span class="rank">${i + 2}</span>${cardThumb(c.card_name)}
+        ${rest.slice(0, state.showAll ? rest.length : 4).map((c, i) => `<button class="combo" data-detail="${i + 1}"><span class="rank">${i + 2}</span>${cardPic(cardImg(c.card_name) || c.image_url, 48, 30)}
           <span class="txt"><span class="t1">${esc(c.card_name)}</span><span class="t2">${esc(c.bank)} ${esc(c.product_name)} · ${c.my_rate}%</span></span>
-          <span class="gain${c.monthly_gain < 0 ? ' loss' : ''}">${signed(c.monthly_gain)}원</span></button>`).join('')}</div>` : ''}
+          <span class="gain${c.monthly_gain < 0 ? ' loss' : ''}">${signed(c.monthly_gain)}원</span></button>`).join('')}
+        ${!state.showAll && rest.length > 4 ? `<button class="link" data-act="showAll" style="padding-top:12px">${rest.length - 4}개 더 보기</button>` : ''}</div>` : ''}
       <p class="note">금융상품한눈에 공시 금리${state.meta.rates_as_of ? `(${esc(state.meta.rates_as_of)} 기준)` : ''}와 카드사 상품설명서 기준의 예상치예요. 실제 혜택은 세부 조건에 따라 달라질 수 있어요. 가입이나 신청은 각 금융사에서 직접 확인해 주세요.</p>
-      <div class="grow"></div><div class="foot"><button class="btn" data-detail="0">1위 조합 자세히 보기</button></div></section>`;
+      <div class="grow"></div><div class="foot"><button class="btn" data-detail="0">1위 조합 자세히 보기</button><button class="btn ghost" data-go="home">홈으로 가기</button></div></section>`;
   },
 
   detail: () => {
@@ -207,7 +268,7 @@ const screens = {
 
   noResult: () => {
     const r = state.result, alt = r.other_terms[0];
-    return `<section class="screen">${topBar('결과', 'term')}${cardArt('?')}
+    return `<section class="screen">${topBar('결과', 'term').replace('</div>', `<button class="icon-btn right" data-go="home" aria-label="홈으로">${SVG(I.home)}</button></div>`)}${cardArt('?')}
       ${head('', `${r.input.term}개월 적금 중에는<br>맞는 조합이 없어요`, '기간을 바꾸거나 고른 조건을 바꾸면 다시 찾아볼게요')}
       <div class="grow"></div><div class="foot">${alt ? `<button class="btn" data-retry-term="${alt}">${alt}개월로 다시 보기</button>` : ''}
         <button class="btn ghost" data-go="cond">조건 다시 고르기</button></div></section>`;
@@ -240,14 +301,23 @@ $app.addEventListener('click', e => {
   if (d.detail) return openDetail(+d.detail);
   if (d.retryTerm) { state.term = +d.retryTerm; return runCalc(); }
   switch (d.act) {
-    case 'onboardNext': if (state.onboard < 2) { state.onboard++; render(); } else go('intro'); break;
+    case 'onboardNext': if (state.onboard < 2) { state.onboard++; render(); } else { store.set('onboarded', true); go('intro'); } break;
     case 'amountNext':
       state.amountError = totalSpend() > 0 ? '' : '금액을 한 곳 이상 입력해 주세요';
       state.amountError ? render() : go('bank'); break;
     case 'savingNext':
       state.savingError = state.saving >= 10000 ? '' : '1만 원 이상 입력해 주세요';
       state.savingError ? render() : go('term'); break;
-    case 'calc': runCalc(); break;
+    case 'calc': state.showAll = false; runCalc(); break;
+    case 'showAll': state.showAll = true; render(); break;
+    case 'startCalc': go(state.meta ? 'intro' : 'metaFail'); break;
+    case 'openLast': {
+      const last = store.get('last'); if (!last) break;
+      Object.assign(state, {result: last.result, picked: last.picked, spending: last.spending, bank: last.bank,
+        conditions: last.conditions, saving: last.input.monthly_saving, term: last.input.term});
+      if (d.idx !== undefined) openDetail(+d.idx); else go('results');
+      break;
+    }
   }
 });
 
@@ -262,7 +332,13 @@ $app.addEventListener('input', e => {
 });
 
 // ---------------------------------------------------------------- 시작
+const SPLASH_MIN = 2500, SPLASH_FADE = 400;
+const wait = ms => new Promise(ok => setTimeout(ok, ms));
+const fadeSplash = async () => {
+  const el = document.getElementById('splash');
+  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) { el.classList.add('out'); await wait(SPLASH_FADE); }
+};
 render();
-Promise.all([api('/api/meta'), new Promise(ok => setTimeout(ok, 1000))])
-  .then(([m]) => { state.meta = m; go('onboard'); })
-  .catch(err => { state.error = err.message; go('metaFail'); });
+Promise.all([api('/api/meta'), wait(SPLASH_MIN - SPLASH_FADE)])
+  .then(async ([m]) => { state.meta = m; await fadeSplash(); go(store.get('onboarded') ? 'home' : 'onboard'); })
+  .catch(async err => { state.error = err.message; await fadeSplash(); go('metaFail'); });

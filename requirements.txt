@@ -4,3 +4,4 @@ requests>=2.31
 flask-limiter>=3.5
 gunicorn>=22.0
 certifi>=2024.0
+pillow>=10.0
